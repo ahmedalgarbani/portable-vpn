@@ -59,7 +59,9 @@
 يظهر هذا التحذير، بالأحمر أو الأزرق، لأن الملف **غير موقّع رقميًا** وجديد على ويندوز، وليس لأنه ضار؛ وكود البرنامج كله موجود في هذا المستودع. بدون صلاحيات مسؤول:
 
 1. **قبل فك الضغط**: انقر بالزر الأيمن على ملف zip ← **خصائص (Properties)** ← فعّل **إلغاء الحظر (Unblock)** ← موافق، ثم فك الضغط. هذا يزيل علامة «تم تنزيله من الإنترنت»، وغالبًا يختفي التحذير.
-2. أو في نافذة التحذير: **More info** ← **Run anyway**.
+2. أو في نافذة التحذير اضغط النص الصغير **More info** (معلومات إضافية) فوق الزر؛ النافذة لا تُظهر إلا **Don't run** حتى تضغطه، وبعدها يظهر زر **Run anyway** (تشغيل على أي حال).
+
+إذا لم يظهر **Run anyway** حتى بعد الضغط على **More info**، فإعدادات الجهاز تمنع تجاوز التحذير (شائع في أجهزة العمل والجامعات)، ولا يملك السماح به إلا مسؤول الجهاز.
 
 إذا قال ويندوز إن التطبيق **محظور من المسؤول**، أو منعه Smart App Control، أو حذفه برنامج الحماية، فلا يمكن السماح به بدون صلاحيات مسؤول؛ استخدم عندها إضافة Proton الرسمية (انظر قسم إضافة المتصفح). إزالة التحذير نهائيًا للجميع تحتاج توقيع البرنامج بشهادة توقيع كود (مدفوعة وتتطلب التحقق من هوية المطوّر).
 
@@ -156,7 +158,9 @@ Browser / Telegram / any program
 Windows shows this warning, in red or blue, because the program is **not digitally signed** and is new to Windows, not because it is harmful; all of its source code is in this repository. Without admin rights:
 
 1. **Before extracting**: right-click the zip → **Properties** → tick **Unblock** → OK, then extract. This removes the "downloaded from the internet" mark and the warning usually disappears.
-2. Or in the warning: **More info** → **Run anyway**.
+2. Or click the small **More info** text above the button in the warning: the dialog only shows **Don't run** until you do, then **Run anyway** appears.
+
+If **Run anyway** does not appear even after **More info**, the computer's settings forbid skipping the warning (common on work and school PCs), and only its administrator can allow the program.
 
 If Windows says the app is **blocked by your administrator**, Smart App Control blocks it, or the antivirus removes it, it cannot be allowed without admin rights: use Proton's official browser extension instead (see *Browser extension*). Removing the warning for everyone requires signing the program with a code-signing certificate (paid, and the developer's identity must be verified).
 
