@@ -270,9 +270,15 @@
     return (navigator.language || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
   }
 
+  // iso() isolates a value (server name, number with unit, path) so that it
+  // keeps its own direction inside Arabic text: "NL-FREE#1", "12 KB/s".
+  const iso = (v) => '\u2068' + String(v) + '\u2069';
+  // Names such as NL-FREE#1 must not be split at the hyphen.
+  const isoName = (v) => iso(String(v).replace(/-/g, '\u2011'));
+
   function t(key, vars) {
     let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
-    if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+    if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(iso(vars[k]));
     return s;
   }
 
@@ -374,7 +380,7 @@
   function render() {
     if (!status) return;
     const vs = viewState();
-    const name = (status.server && status.server.name) || '';
+    const name = isoName((status.server && status.server.name) || '');
     $('hero').dataset.state = vs;
     const chip = $('stateChip');
     chip.dataset.state = vs;
@@ -401,7 +407,7 @@
         title = t('state_disconnected');
         const sel = selectedServer();
         if (!servers.some((s) => s.kind === 'wireguard')) sub = t('sub_no_servers');
-        else if (sel) sub = t('sub_ready', { name: sel.name });
+        else if (sel) sub = t('sub_ready', { name: isoName(sel.name) });
         else sub = t('sub_pick');
         label = t('btn_connect');
       }
@@ -423,8 +429,8 @@
     const live = status.state === 'connected';
     $('stats').hidden = !live;
     if (live) {
-      $('rxRate').textContent = fmtRate(status.rx_rate);
-      $('txRate').textContent = fmtRate(status.tx_rate);
+      $('rxRate').textContent = iso(fmtRate(status.rx_rate));
+      $('txRate').textContent = iso(fmtRate(status.tx_rate));
       $('rxTotal').textContent = t('total', { v: fmtBytes(status.rx_bytes) });
       $('txTotal').textContent = t('total', { v: fmtBytes(status.tx_bytes) });
       const since = status.connected_at ? (Date.now() - Date.parse(status.connected_at)) / 1000 : 0;
@@ -433,7 +439,7 @@
       $('handshake').textContent = hs === null ? '' : t('last_hs', { v: fmtShort(hs) });
       let ip;
       if (status.ip_state === 'done' && status.ip && status.ip.ip) {
-        ip = status.ip.ip + (status.ip.country ? ' · ' + countryName(status.ip.country) : '');
+        ip = iso(status.ip.ip) + (status.ip.country ? ' · ' + countryName(status.ip.country) : '');
       } else if (status.ip_state === 'failed') ip = t('ip_failed');
       else ip = t('ip_checking');
       $('publicIP').textContent = ip;
@@ -457,7 +463,7 @@
     $('sysProxyNote').textContent = note;
     $('activeConns').textContent = live ? t('active_conns', { n: status.active_conns }) : '';
 
-    $('versionText').textContent = 'PortableVPN ' + status.version + ' · ' + t('data_folder') + ': ' + status.data_dir;
+    $('versionText').textContent = 'PortableVPN ' + status.version + ' · ' + t('data_folder') + ': ' + iso(status.data_dir);
 
     const activeId = status.state !== 'disconnected' && status.server ? status.server.id : null;
     if (activeId !== lastActiveId) {

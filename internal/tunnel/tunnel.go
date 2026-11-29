@@ -53,6 +53,9 @@ type Options struct {
 	LookupEndpoint func(ctx context.Context, host string) ([]netip.Addr, error)
 	// NewBind creates the UDP socket layer (tests may override it).
 	NewBind func() conn.Bind
+	// FallbackBind retries with a plain standard-library bind when NewBind
+	// cannot open its sockets. Start enables it when NewBind is not set.
+	FallbackBind bool
 }
 
 // Tunnel is a running WireGuard session.
@@ -102,6 +105,7 @@ func Start(ctx context.Context, cfg *wgconf.Config, opts Options) (*Tunnel, erro
 	}
 	if opts.NewBind == nil {
 		opts.NewBind = conn.NewDefaultBind
+		opts.FallbackBind = true
 	}
 
 	endpoints := make([]netip.AddrPort, len(cfg.Peers))
@@ -186,28 +190,42 @@ func startOnce(cfg *wgconf.Config, endpoints []netip.AddrPort, opts Options) (*T
 	if err != nil {
 		return nil, err
 	}
-	tunDev, tnet, err := netstack.CreateNetTUN(cfg.LocalAddrs(), dns, mtu)
-	if err != nil {
-		return nil, fmt.Errorf("cannot create the user-space network stack: %w", err)
-	}
 	logger := &device.Logger{
 		Verbosef: func(format string, args ...any) { opts.Debugf("wireguard: "+format, args...) },
 		Errorf:   func(format string, args ...any) { opts.Debugf("wireguard error: "+format, args...) },
 	}
-	dev := device.NewDevice(tunDev, opts.NewBind(), logger)
-	if err := dev.IpcSet(uapi); err != nil {
-		dev.Close()
-		return nil, fmt.Errorf("invalid WireGuard settings: %w", err)
+	// The default bind is the fastest, but it gives up when, for example,
+	// IPv6 is unavailable; fall back to the plain IPv4/IPv6 bind then.
+	binds := []func() conn.Bind{opts.NewBind}
+	if opts.FallbackBind {
+		binds = append(binds, newUDPBind)
 	}
-	if err := dev.Up(); err != nil {
-		dev.Close()
-		return nil, fmt.Errorf("cannot open the UDP socket: %w", err)
+	var lastErr error
+	for i, newBind := range binds {
+		tunDev, tnet, err := netstack.CreateNetTUN(cfg.LocalAddrs(), dns, mtu)
+		if err != nil {
+			return nil, fmt.Errorf("cannot create the user-space network stack: %w", err)
+		}
+		dev := device.NewDevice(tunDev, newBind(), logger)
+		if err := dev.IpcSet(uapi); err != nil {
+			dev.Close()
+			return nil, fmt.Errorf("invalid WireGuard settings: %w", err)
+		}
+		if err := dev.Up(); err != nil {
+			dev.Close()
+			lastErr = fmt.Errorf("cannot open the UDP socket: %w", err)
+			if i+1 < len(binds) {
+				opts.Debugf("default UDP bind failed (%v), using the fallback bind", err)
+			}
+			continue
+		}
+		t.dev = dev
+		t.tnet = tnet
+		t.started = time.Now()
+		t.dns = newDNSCache(tnet)
+		return t, nil
 	}
-	t.dev = dev
-	t.tnet = tnet
-	t.started = time.Now()
-	t.dns = newDNSCache(tnet)
-	return t, nil
+	return nil, lastErr
 }
 
 func (t *Tunnel) waitHandshake(ctx context.Context, timeout time.Duration) error {

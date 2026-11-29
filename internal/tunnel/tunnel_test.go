@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"golang.zx2c4.com/wireguard/conn"
+
 	"github.com/ahmedalgarbani/portable-vpn/internal/testwg"
 	"github.com/ahmedalgarbani/portable-vpn/internal/tunnel"
 	"github.com/ahmedalgarbani/portable-vpn/internal/wgconf"
@@ -174,5 +176,39 @@ func TestTunnelCancel(t *testing.T) {
 	_, err := tunnel.Start(ctx, cfg, tunnel.Options{FirstTimeout: 10 * time.Second, DefaultKeepalive: 25})
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// failingBind simulates wireguard-go's bind refusing to open (as it does on
+// Windows without IPv6); the tunnel must fall back to the plain bind.
+type failingBind struct{ conn.Bind }
+
+func (failingBind) Open(uint16) ([]conn.ReceiveFunc, uint16, error) {
+	return nil, 0, errors.New("socket: winapi error #10047")
+}
+
+func TestTunnelBindFallback(t *testing.T) {
+	srv := startServer(t)
+	cfg := parse(t, srv.ClientConfig("X#1"))
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	tun, err := tunnel.Start(ctx, cfg, tunnel.Options{
+		DefaultKeepalive: 25,
+		NewBind:          func() conn.Bind { return failingBind{conn.NewStdNetBind()} },
+		FallbackBind:     true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tun.Close()
+	client := &http.Client{Transport: &http.Transport{DialContext: tun.DialContext}, Timeout: 10 * time.Second}
+	resp, err := client.Get("http://test.example/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if string(body) != testwg.Greeting {
+		t.Fatalf("body %q", body)
 	}
 }
