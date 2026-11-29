@@ -99,6 +99,14 @@
       sec: '{n}s',
       min: '{n} min',
       hour: '{n} h',
+      ext_title: 'Browser extension',
+      ext_desc: 'The PortableVPN extension for Chrome, Edge and Firefox sends only that browser through the VPN, blocks WebRTC leaks and lets you connect from the toolbar. It works together with this program.',
+      ext_step1: 'Install it from the "extensions" folder next to PortableVPN.exe (steps in extensions\\README.txt).',
+      ext_step2: 'Click its toolbar icon and paste the pairing code below.',
+      ext_step3: 'Keep the code private: it lets the extension control PortableVPN.',
+      ext_show: 'Show pairing code',
+      ext_reset: 'Create a new code (unpairs the extension)',
+      ext_confirm_reset: 'Create a new pairing code? The extension will need the new code.',
     },
     ar: {
       tagline: 'VPN عبر WireGuard · بدون تثبيت أو صلاحيات مسؤول',
@@ -195,6 +203,14 @@
       sec: '{n} ث',
       min: '{n} د',
       hour: '{n} س',
+      ext_title: 'إضافة المتصفح',
+      ext_desc: 'إضافة PortableVPN لمتصفحات Chrome وEdge وFirefox تمرّر هذا المتصفح فقط عبر الـ VPN، وتمنع تسريب WebRTC، وتتيح لك الاتصال من شريط الأدوات. تعمل مع هذا البرنامج ولا تغني عنه.',
+      ext_step1: 'ثبّتها من مجلد «extensions» بجانب PortableVPN.exe (الخطوات في extensions\\README.txt).',
+      ext_step2: 'اضغط أيقونتها في شريط الأدوات والصق رمز الربط أدناه.',
+      ext_step3: 'لا تشارك هذا الرمز: فهو يسمح للإضافة بالتحكم في PortableVPN.',
+      ext_show: 'إظهار رمز الربط',
+      ext_reset: 'إنشاء رمز جديد (يفصل الإضافة)',
+      ext_confirm_reset: 'إنشاء رمز ربط جديد؟ ستحتاج الإضافة إلى الرمز الجديد.',
     },
   };
 
@@ -752,6 +768,19 @@
     }
   });
   $('logsCard').addEventListener('toggle', pollLogs);
+  const showPairing = (code) => {
+    $('extCode').textContent = code;
+    $('extCopy').hidden = false;
+    $('extShow').hidden = true;
+  };
+  $('extShow').addEventListener('click', () => {
+    api('GET', '/api/extension').then((r) => showPairing(r.code)).catch((e) => toast(e.message, true));
+  });
+  $('extCopy').addEventListener('click', () => copyText($('extCode').textContent));
+  $('extReset').addEventListener('click', () => {
+    if (!confirm(t('ext_confirm_reset'))) return;
+    api('POST', '/api/extension/reset').then((r) => showPairing(r.code)).catch((e) => toast(e.message, true));
+  });
   $('copyLog').addEventListener('click', () => copyText($('logView').innerText));
   $('quitBtn').addEventListener('click', async () => {
     if (!confirm(t('confirm_quit'))) return;

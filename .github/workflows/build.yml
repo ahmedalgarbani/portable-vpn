@@ -61,6 +61,7 @@ jobs:
           name: PortableVPN
           path: |
             dist/*.zip
+            dist/*.xpi
             dist/portablevpn-*
             dist/SHA256SUMS.txt
           if-no-files-found: error

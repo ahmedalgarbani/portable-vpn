@@ -26,6 +26,11 @@ Right-click its icon and choose Exit to close it.
 If the internet stops working after a crash, start PortableVPN.exe again
 (it repairs the proxy setting), or run:  PortableVPN.exe -reset-proxy
 
+BROWSER EXTENSION
+The "extensions" folder contains a companion extension for Chrome, Edge and
+Firefox: it sends only that browser through the VPN, blocks WebRTC leaks and
+lets you connect from the toolbar. See extensions\README.txt.
+
 NOTES
 - Windows may say "Windows protected your PC" (SmartScreen) because the
   program is not signed: click "More info", then "Run anyway".
@@ -64,6 +69,11 @@ PortableVPN بالعربية
 
 إذا توقف الإنترنت بعد إغلاق مفاجئ: شغّل PortableVPN.exe مرة أخرى (سيُصلح
 إعداد البروكسي)، أو شغّل:  PortableVPN.exe -reset-proxy
+
+إضافة المتصفح
+مجلد extensions يحتوي على إضافة مرافقة لمتصفحات Chrome وEdge وFirefox: تمرّر
+هذا المتصفح فقط عبر الـ VPN، وتمنع تسريب WebRTC، وتتيح الاتصال من شريط
+الأدوات. التفاصيل في extensions\README.txt.
 
 ملاحظات
 - قد يظهر تحذير «Windows protected your PC» لأن البرنامج غير موقّع:

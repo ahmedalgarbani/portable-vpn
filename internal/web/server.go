@@ -57,8 +57,16 @@ type Server struct {
 // Listen starts the dashboard on 127.0.0.1:port, or on a random port when
 // that one is taken.
 func Listen(m *core.Manager, port int, hooks Hooks) (*Server, error) {
-	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
-	if err != nil {
+	// Try a few fixed ports first: the browser extension finds the
+	// dashboard API there even when the first port is taken.
+	var ln net.Listener
+	var err error
+	for i := 0; i < 10 && port > 0 && port+i <= 65535; i++ {
+		if ln, err = net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port+i))); err == nil {
+			break
+		}
+	}
+	if ln == nil {
 		ln, err = net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
 			return nil, err
@@ -123,6 +131,20 @@ func (s *Server) routes() http.Handler {
 	api("GET /api/logs", s.logs)
 	api("POST /api/open-folder", s.openFolder)
 	api("POST /api/quit", s.quit)
+	api("GET /api/extension", s.extensionCode)
+	api("POST /api/extension/reset", s.extensionReset)
+
+	// API for the paired browser extension (see extension/).
+	ext := func(pattern string, h func(http.ResponseWriter, *http.Request)) {
+		mux.HandleFunc(pattern, s.requireExtToken(h))
+	}
+	ext("GET /api/ext/ping", s.ping)
+	ext("GET /api/ext/status", s.extStatus)
+	ext("GET /api/ext/servers", s.extServers)
+	ext("POST /api/ext/connect", s.extConnect)
+	ext("POST /api/ext/disconnect", s.extDisconnect)
+	ext("POST /api/ext/check-ip", s.checkIP)
+	ext("GET /api/ext/dashboard", s.extDashboard)
 	return s.guard(mux)
 }
 
@@ -143,7 +165,23 @@ func (s *Server) guard(next http.Handler) http.Handler {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}
-		if o := r.Header.Get("Origin"); o != "" && o != "null" {
+		o := r.Header.Get("Origin")
+		if strings.HasPrefix(r.URL.Path, "/api/ext/") && isExtensionOrigin(o) {
+			// Browser extensions call from their own origin; the extension
+			// token (checked by requireExtToken) is what authorises them.
+			h.Set("Access-Control-Allow-Origin", o)
+			h.Set("Access-Control-Allow-Headers", "X-PVPN-Ext-Token, Content-Type")
+			h.Set("Access-Control-Allow-Methods", "GET, POST")
+			h.Set("Access-Control-Max-Age", "600")
+			h.Set("Vary", "Origin")
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			next.ServeHTTP(w, r)
+			return
+		}
+		if o != "" && o != "null" {
 			if !allowed[strings.TrimPrefix(strings.TrimPrefix(strings.ToLower(o), "http://"), "https://")] ||
 				!strings.HasPrefix(strings.ToLower(o), "http://") {
 				http.Error(w, "forbidden", http.StatusForbidden)
@@ -152,6 +190,121 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func isExtensionOrigin(o string) bool {
+	o = strings.ToLower(o)
+	return strings.HasPrefix(o, "chrome-extension://") || strings.HasPrefix(o, "moz-extension://")
+}
+
+func (s *Server) requireExtToken(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !s.m.CheckExtensionToken(r.Header.Get("X-PVPN-Ext-Token")) {
+			writeError(w, http.StatusForbidden, "bad_ext_token", "the browser extension is not paired (or the code was renewed)")
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		h(w, r)
+	}
+}
+
+// pairingCode is what the user copies into the extension: the dashboard
+// port and the secret.
+func (s *Server) pairingCode(tok string) string {
+	return fmt.Sprintf("pvpn:%d:%s", s.port, tok)
+}
+
+func (s *Server) extensionCode(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"code": s.pairingCode(s.m.ExtensionToken())})
+}
+
+func (s *Server) extensionReset(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"code": s.pairingCode(s.m.ResetExtensionToken())})
+}
+
+// extStatus is the subset of the status the extension needs.
+type extStatus struct {
+	State        core.State  `json:"state"`
+	Reconnecting bool        `json:"reconnecting"`
+	Healthy      bool        `json:"healthy"`
+	ErrorCode    string      `json:"error_code,omitempty"`
+	Error        string      `json:"error,omitempty"`
+	Server       *extServer  `json:"server,omitempty"`
+	ProxyAddr    string      `json:"proxy_addr,omitempty"`
+	RxRate       float64     `json:"rx_rate"`
+	TxRate       float64     `json:"tx_rate"`
+	IPState      string      `json:"ip_state"`
+	IP           core.IPInfo `json:"ip"`
+	Version      string      `json:"version"`
+	Servers      int         `json:"servers"`
+}
+
+type extServer struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Country      string `json:"country,omitempty"`
+	EntryCountry string `json:"entry_country,omitempty"`
+	Free         bool   `json:"free"`
+	SecureCore   bool   `json:"secure_core"`
+	Tor          bool   `json:"tor"`
+}
+
+func toExtServer(e *core.ServerEntry) *extServer {
+	if e == nil {
+		return nil
+	}
+	return &extServer{ID: e.ID, Name: e.Name, Country: e.Country, EntryCountry: e.EntryCountry,
+		Free: e.Free, SecureCore: e.SecureCore, Tor: e.Tor}
+}
+
+func (s *Server) extStatus(w http.ResponseWriter, r *http.Request) {
+	st := s.m.Status()
+	n := 0
+	for _, e := range s.m.Servers() {
+		if e.Kind == "wireguard" {
+			n++
+		}
+	}
+	writeJSON(w, http.StatusOK, extStatus{
+		State: st.State, Reconnecting: st.Reconnecting, Healthy: st.Healthy,
+		ErrorCode: st.ErrorCode, Error: st.Error, Server: toExtServer(st.Server),
+		ProxyAddr: st.ProxyAddr, RxRate: st.RxRate, TxRate: st.TxRate,
+		IPState: st.IPState, IP: st.IP, Version: st.Version, Servers: n,
+	})
+}
+
+func (s *Server) extConnect(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID string `json:"id"`
+	}
+	if !readJSON(w, r, &req) {
+		return
+	}
+	if err := s.m.Connect(req.ID); err != nil {
+		writeError(w, http.StatusBadRequest, "connect_failed", err.Error())
+		return
+	}
+	s.extStatus(w, r)
+}
+
+func (s *Server) extDisconnect(w http.ResponseWriter, r *http.Request) {
+	s.m.Disconnect()
+	s.extStatus(w, r)
+}
+
+func (s *Server) extServers(w http.ResponseWriter, r *http.Request) {
+	out := []*extServer{}
+	for _, e := range s.m.Servers() {
+		if e.Kind == "wireguard" {
+			e := e
+			out = append(out, toExtServer(&e))
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Server) extDashboard(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"url": s.URL()})
 }
 
 func (s *Server) requireToken(h http.HandlerFunc) http.HandlerFunc {

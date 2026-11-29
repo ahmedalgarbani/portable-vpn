@@ -1,0 +1,73 @@
+PortableVPN browser extension
+=============================
+
+The extension works TOGETHER with PortableVPN.exe (browsers do not let
+extensions speak WireGuard themselves). It:
+- sends only this browser through the VPN (no Windows setting is changed),
+- blocks WebRTC leaks of your real address,
+- lets you connect, disconnect and change server from the toolbar,
+- has an optional kill switch that blocks the browser while the VPN is off.
+
+CHROME / EDGE / BRAVE / OPERA
+1. Open chrome://extensions  (Edge: edge://extensions).
+2. Switch on "Developer mode".
+3. Click "Load unpacked" and choose the folder  extensions\chrome
+   (keep the folder where it is: the browser loads it from there).
+4. Pin the PortableVPN icon (puzzle-piece icon -> pin).
+
+FIREFOX
+- For a quick try: open about:debugging#/runtime/this-firefox, click
+  "Load Temporary Add-on..." and choose  extensions\PortableVPN-firefox.xpi
+  (it is removed when Firefox closes).
+- To keep it: Firefox only installs add-ons signed by Mozilla. Sign the .xpi
+  for free at https://addons.mozilla.org/developers/ ("On your own"
+  distribution), then open the signed file in Firefox. Firefox Developer
+  Edition, Nightly and ESR can instead set xpinstall.signatures.required to
+  false in about:config.
+- Firefox asks for access to all websites: this is needed to route them.
+
+PAIRING (all browsers)
+1. Start PortableVPN.exe.
+2. In its dashboard open "Browser extension" and press "Show pairing code".
+3. Click the PortableVPN icon in the browser and paste the code.
+
+Tip: if only this browser should use the VPN, switch off "Use as Windows
+proxy" in the PortableVPN dashboard.
+
+--------------------------------------------------------------------------
+
+إضافة المتصفح PortableVPN
+=========================
+
+الإضافة تعمل مع برنامج PortableVPN.exe ولا تغني عنه (المتصفحات لا تسمح
+للإضافات بتشغيل WireGuard بنفسها). وهي:
+- تمرّر هذا المتصفح فقط عبر الـ VPN (بدون تغيير أي إعداد في ويندوز)،
+- تمنع تسريب عنوانك الحقيقي عبر WebRTC،
+- تتيح الاتصال وقطعه وتغيير الخادم من شريط الأدوات،
+- فيها «مفتاح حماية» اختياري يحجب المتصفح عندما يكون الـ VPN متوقفًا.
+
+Chrome / Edge / Brave / Opera
+1. افتح chrome://extensions ‏(في Edge: edge://extensions).
+2. فعّل «وضع المطوّر» (Developer mode).
+3. اضغط «Load unpacked» واختر المجلد  extensions\chrome
+   (اترك المجلد في مكانه، فالمتصفح يحمّل الإضافة منه).
+4. ثبّت أيقونة PortableVPN في شريط الأدوات (أيقونة قطعة البازل ثم التثبيت).
+
+Firefox
+- للتجربة السريعة: افتح about:debugging#/runtime/this-firefox واضغط
+  «Load Temporary Add-on...» واختر  extensions\PortableVPN-firefox.xpi
+  (تُزال عند إغلاق Firefox).
+- للتثبيت الدائم: Firefox لا يثبّت إلا الإضافات الموقّعة من Mozilla. وقّع
+  ملف ‎.xpi مجانًا من https://addons.mozilla.org/developers/ (اختر التوزيع
+  بنفسك "On your own")، ثم افتح الملف الموقّع في Firefox. أو في إصدارات
+  Developer Edition وNightly وESR اجعل xpinstall.signatures.required على false
+  من about:config.
+- سيطلب Firefox الوصول إلى كل المواقع: هذا ضروري لتوجيهها عبر الـ VPN.
+
+الربط (لكل المتصفحات)
+1. شغّل PortableVPN.exe.
+2. في لوحة التحكم افتح «إضافة المتصفح» واضغط «إظهار رمز الربط».
+3. اضغط أيقونة PortableVPN في المتصفح والصق الرمز.
+
+تلميح: إذا أردت أن يستخدم هذا المتصفح فقط الـ VPN، أوقف «استخدامه كبروكسي
+لويندوز» من لوحة تحكم PortableVPN.

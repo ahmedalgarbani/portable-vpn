@@ -1,0 +1,151 @@
+{
+  "extName": {
+    "message": "PortableVPN"
+  },
+  "extDescription": {
+    "message": "مرافق لبرنامج PortableVPN: يمرّر هذا المتصفح عبر الـ VPN الخاص بك (WireGuard)، ويمنع تسريب WebRTC، ويتيح الاتصال من شريط الأدوات."
+  },
+  "pairTitle": {
+    "message": "الربط مع PortableVPN"
+  },
+  "pairStep1": {
+    "message": "شغّل PortableVPN.exe على هذا الجهاز."
+  },
+  "pairStep2": {
+    "message": "في لوحة التحكم افتح «إضافة المتصفح» واضغط «إظهار رمز الربط»."
+  },
+  "pairStep3": {
+    "message": "انسخ الرمز والصقه هنا."
+  },
+  "pairButton": {
+    "message": "ربط"
+  },
+  "pairBadCode": {
+    "message": "هذا ليس رمز ربط PortableVPN. الرمز يبدأ بـ pvpn:47800:…"
+  },
+  "pairNoApp": {
+    "message": "تعذّر الوصول إلى PortableVPN. هل البرنامج يعمل على هذا الجهاز؟"
+  },
+  "pairWrongCode": {
+    "message": "رفض PortableVPN الرمز. انسخ الرمز الحالي من لوحة التحكم."
+  },
+  "appOffline": {
+    "message": "برنامج PortableVPN لا يعمل"
+  },
+  "appOfflineHelp": {
+    "message": "شغّل PortableVPN.exe ثم حاول مرة أخرى. هذه الإضافة تعمل مع البرنامج."
+  },
+  "retry": {
+    "message": "حاول مرة أخرى"
+  },
+  "stateDisconnected": {
+    "message": "غير متصل"
+  },
+  "stateConnecting": {
+    "message": "جارٍ الاتصال…"
+  },
+  "stateReconnecting": {
+    "message": "جارٍ إعادة الاتصال…"
+  },
+  "stateConnected": {
+    "message": "متصل"
+  },
+  "stateUnhealthy": {
+    "message": "لا يوجد رد من الخادم"
+  },
+  "chipOff": {
+    "message": "متوقف"
+  },
+  "chipConnecting": {
+    "message": "جارٍ الاتصال"
+  },
+  "chipConnected": {
+    "message": "محمي"
+  },
+  "chipUnhealthy": {
+    "message": "لا يوجد رد"
+  },
+  "chipBlocked": {
+    "message": "محجوب"
+  },
+  "subDisconnected": {
+    "message": "اختر خادمًا ثم اضغط الزر."
+  },
+  "connect": {
+    "message": "اتصال"
+  },
+  "disconnect": {
+    "message": "قطع الاتصال"
+  },
+  "cancel": {
+    "message": "إلغاء"
+  },
+  "server": {
+    "message": "الخادم"
+  },
+  "noServers": {
+    "message": "لا توجد خوادم بعد: استورد ملف WireGuard ‏(.conf) من لوحة تحكم PortableVPN."
+  },
+  "publicIp": {
+    "message": "عنوان IP العام:"
+  },
+  "checking": {
+    "message": "جارٍ الفحص…"
+  },
+  "routeLabel": {
+    "message": "تمرير هذا المتصفح عبر الـ VPN"
+  },
+  "webrtcLabel": {
+    "message": "منع تسريب WebRTC"
+  },
+  "killLabel": {
+    "message": "مفتاح الحماية: حجب هذا المتصفح عندما يكون الـ VPN متوقفًا"
+  },
+  "routeOn": {
+    "message": "هذا المتصفح يمر عبر الـ VPN."
+  },
+  "routeWaiting": {
+    "message": "سيستخدم هذا المتصفح الـ VPN بمجرد الاتصال."
+  },
+  "routeOff": {
+    "message": "هذا المتصفح لا يستخدم الـ VPN."
+  },
+  "killActive": {
+    "message": "محجوب: الـ VPN متوقف ومفتاح الحماية مفعّل."
+  },
+  "proxyControlled": {
+    "message": "إضافة أخرى أو سياسة تتحكم في إعدادات البروكسي لهذا المتصفح، لذلك لا يستطيع PortableVPN توجيهه."
+  },
+  "permissionNeeded": {
+    "message": "يحتاج Firefox إلى إذن لتوجيه كل المواقع."
+  },
+  "grantPermission": {
+    "message": "سماح"
+  },
+  "openDashboard": {
+    "message": "فتح لوحة التحكم"
+  },
+  "unpair": {
+    "message": "فك الربط"
+  },
+  "confirmUnpair": {
+    "message": "اضغط مرة أخرى لفك الربط"
+  },
+  "errNoHandshake": {
+    "message": "لم يرد الخادم. جرّب خادمًا آخر."
+  },
+  "errConnect": {
+    "message": "فشل الاتصال."
+  },
+  "free": {
+    "message": "مجاني"
+  },
+  "textDir": {
+    "message": "rtl",
+    "description": "Writing direction of this translation (ltr or rtl)."
+  },
+  "langCode": {
+    "message": "ar",
+    "description": "Language code of this translation."
+  }
+}

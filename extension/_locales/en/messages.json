@@ -1,0 +1,151 @@
+{
+  "extName": {
+    "message": "PortableVPN"
+  },
+  "extDescription": {
+    "message": "Companion for the PortableVPN app: sends this browser through your WireGuard VPN, blocks WebRTC leaks and connects from the toolbar."
+  },
+  "pairTitle": {
+    "message": "Pair with PortableVPN"
+  },
+  "pairStep1": {
+    "message": "Start PortableVPN.exe on this computer."
+  },
+  "pairStep2": {
+    "message": "In its dashboard open \"Browser extension\" and press \"Show pairing code\"."
+  },
+  "pairStep3": {
+    "message": "Copy the code and paste it here."
+  },
+  "pairButton": {
+    "message": "Pair"
+  },
+  "pairBadCode": {
+    "message": "This is not a PortableVPN pairing code. It looks like pvpn:47800:…"
+  },
+  "pairNoApp": {
+    "message": "Could not reach PortableVPN. Is it running on this computer?"
+  },
+  "pairWrongCode": {
+    "message": "PortableVPN rejected the code. Copy the current code from its dashboard."
+  },
+  "appOffline": {
+    "message": "PortableVPN is not running"
+  },
+  "appOfflineHelp": {
+    "message": "Start PortableVPN.exe, then try again. This extension works together with the program."
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "stateDisconnected": {
+    "message": "Disconnected"
+  },
+  "stateConnecting": {
+    "message": "Connecting…"
+  },
+  "stateReconnecting": {
+    "message": "Reconnecting…"
+  },
+  "stateConnected": {
+    "message": "Connected"
+  },
+  "stateUnhealthy": {
+    "message": "No answer from the server"
+  },
+  "chipOff": {
+    "message": "Off"
+  },
+  "chipConnecting": {
+    "message": "Connecting"
+  },
+  "chipConnected": {
+    "message": "Protected"
+  },
+  "chipUnhealthy": {
+    "message": "No answer"
+  },
+  "chipBlocked": {
+    "message": "Blocked"
+  },
+  "subDisconnected": {
+    "message": "Choose a server and press the button."
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "server": {
+    "message": "Server"
+  },
+  "noServers": {
+    "message": "No servers yet: import a WireGuard .conf file in the PortableVPN dashboard."
+  },
+  "publicIp": {
+    "message": "Public IP:"
+  },
+  "checking": {
+    "message": "checking…"
+  },
+  "routeLabel": {
+    "message": "Send this browser through the VPN"
+  },
+  "webrtcLabel": {
+    "message": "Block WebRTC leaks"
+  },
+  "killLabel": {
+    "message": "Kill switch: block this browser while the VPN is off"
+  },
+  "routeOn": {
+    "message": "This browser goes through the VPN."
+  },
+  "routeWaiting": {
+    "message": "This browser will use the VPN as soon as it is connected."
+  },
+  "routeOff": {
+    "message": "This browser does not use the VPN."
+  },
+  "killActive": {
+    "message": "Blocked: the VPN is off and the kill switch is on."
+  },
+  "proxyControlled": {
+    "message": "Another extension or a policy controls this browser's proxy settings, so PortableVPN cannot route it."
+  },
+  "permissionNeeded": {
+    "message": "Firefox needs permission to route all websites."
+  },
+  "grantPermission": {
+    "message": "Allow"
+  },
+  "openDashboard": {
+    "message": "Open dashboard"
+  },
+  "unpair": {
+    "message": "Unpair"
+  },
+  "confirmUnpair": {
+    "message": "Click again to unpair"
+  },
+  "errNoHandshake": {
+    "message": "The server did not answer. Try another server."
+  },
+  "errConnect": {
+    "message": "The connection failed."
+  },
+  "free": {
+    "message": "Free"
+  },
+  "textDir": {
+    "message": "ltr",
+    "description": "Writing direction of this translation (ltr or rtl)."
+  },
+  "langCode": {
+    "message": "en",
+    "description": "Language code of this translation."
+  }
+}

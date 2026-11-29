@@ -3,6 +3,7 @@
 //
 //	internal/assets/icons/*.ico   tray icons in the four status colours
 //	winres/app.ico                the icon embedded in PortableVPN.exe
+//	extension/icons/*.png         browser extension icons
 //
 // Run it with: go run ./tools/genassets
 package main
@@ -214,8 +215,29 @@ func main() {
 	write("internal/assets/icons/tray-warn.ico", tray, red)
 	write("winres/app.ico", []int{16, 20, 24, 32, 40, 48, 64, 128, 256}, indigo)
 
+	writePNG("docs/icon.png", 256, indigo)
+
+	// Browser extension icons: the app icon and the toolbar status icons.
+	for _, size := range []int{16, 32, 48, 96, 128} {
+		writePNG(fmt.Sprintf("extension/icons/icon-%d.png", size), size, indigo)
+	}
+	for name, c := range map[string]rgb{"off": gray, "busy": amber, "on": green, "warn": red} {
+		for _, size := range []int{16, 32} {
+			writePNG(fmt.Sprintf("extension/icons/%s-%d.png", name, size), size, c)
+		}
+	}
+}
+
+func writePNG(path string, size int, c rgb) {
 	var b bytes.Buffer
-	png.Encode(&b, render(256, indigo))
-	os.WriteFile("docs/icon.png", b.Bytes(), 0o644)
-	fmt.Println("wrote docs/icon.png")
+	if err := png.Encode(&b, render(size, c)); err != nil {
+		panic(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile(path, b.Bytes(), 0o644); err != nil {
+		panic(err)
+	}
+	fmt.Println("wrote", path)
 }

@@ -42,6 +42,7 @@
 - إذا كان المنفذ 51820 محجوبًا، يجرّب تلقائيًا منافذ Proton الأخرى (443 و88 و1224 و500 و4500) ويتذكر المنفذ الذي نجح.
 - إعادة اتصال تلقائية إذا توقف الخادم عن الرد. وأثناء انقطاع الـ VPN يتوقف مرور المتصفح بدلًا من أن يخرج مباشرة بدون حماية.
 - أيقونة بجانب الساعة (خضراء عند الاتصال)، ولوحة تحكم بالعربية والإنجليزية مع وضع داكن، وعرض عنوان IP العام والسرعة.
+- **إضافة لمتصفحات Chrome وEdge وFirefox**: تمرّر المتصفح عبر الـ VPN، وتمنع تسريب WebRTC، وفيها مفتاح حماية، وتتيح الاتصال من شريط الأدوات.
 
 ### طريقة الاستخدام
 
@@ -62,10 +63,28 @@
 | Telegram Desktop | الإعدادات ← متقدم ← نوع الاتصال ← بروكسي مخصص ← SOCKS5، العنوان `127.0.0.1`، المنفذ `1080` |
 | برامج تدعم PAC | `http://127.0.0.1:1080/proxy.pac` |
 
+### إضافة المتصفح (Chrome وEdge وFirefox)
+
+المتصفحات لا تسمح للإضافات بفتح اتصالات UDP، لذلك لا تستطيع أي إضافة تشغيل WireGuard وحدها. إضافة PortableVPN **تعمل مع البرنامج**:
+
+- تمرّر **هذا المتصفح فقط** عبر الـ VPN من خلال إعداد البروكسي الخاص بالمتصفح، بدون تغيير أي إعداد في ويندوز.
+- تمنع تسريب عنوانك الحقيقي عبر **WebRTC**.
+- تتيح الاتصال وقطعه وتغيير الخادم من أيقونة شريط الأدوات، وتُظهر الحالة على الأيقونة.
+- **مفتاح حماية** اختياري: يحجب المتصفح عندما يكون الـ VPN متوقفًا، فلا يخرج شيء بدون حماية.
+
+<img src="docs/extension-ar.png" width="480" alt="نافذة الإضافة بالعربية">
+
+**التثبيت** (الملفات في مجلد `extensions` داخل ملف zip، والتفاصيل في `extensions\README.txt`):
+
+- **Chrome / Edge**: افتح `chrome://extensions` (أو `edge://extensions`) ← فعّل **Developer mode** ← **Load unpacked** ← اختر المجلد `extensions\chrome`.
+- **Firefox**: للتجربة افتح `about:debugging#/runtime/this-firefox` ← **Load Temporary Add-on** ← اختر `PortableVPN-firefox.xpi` (تُزال عند إغلاق Firefox). للتثبيت الدائم يجب توقيع الملف مجانًا من [addons.mozilla.org](https://addons.mozilla.org/developers/).
+
+**الربط**: في لوحة تحكم البرنامج افتح «إضافة المتصفح» ← «إظهار رمز الربط»، ثم الصق الرمز في نافذة الإضافة. الرمز سري ويمكن تجديده في أي وقت (التجديد يفصل الإضافة).
+
 ### حدود يجب معرفتها
 
 - **فقط البرامج التي تستخدم البروكسي تمر عبر الـ VPN.** البرامج التي تتجاهل إعدادات البروكسي (كثير من الألعاب وبعض برامج التحديث وأوامر ping) تتصل مباشرة. هذا هو ثمن العمل بدون صلاحيات المسؤول.
-- **WebRTC في المتصفحات** قد يكشف عنوانك الحقيقي للمواقع. استخدم إضافة **WebRTC Network Limiter** (من Google، ابحث عنها في متجر Chrome) واختر «Use my proxy server»، أو في Firefox اجعل `media.peerconnection.enabled` على `false`.
+- **WebRTC في المتصفحات** قد يكشف عنوانك الحقيقي للمواقع. إضافة PortableVPN تمنع ذلك تلقائيًا؛ وبدونها استخدم إضافة **WebRTC Network Limiter** (من Google، ابحث عنها في متجر Chrome) واختر «Use my proxy server»، أو في Firefox اجعل `media.peerconnection.enabled` على `false`.
 - ملفات OpenVPN ‏(‎.ovpn) غير مدعومة لأنها تحتاج تعريف شبكة.
 - إذا كانت سياسة الشركة (Group Policy) تقفل إعداد البروكسي، اضبط البروكسي يدويًا داخل كل برنامج.
 
@@ -110,6 +129,7 @@ Browser / Telegram / any program
 - When UDP port 51820 is blocked it automatically tries Proton's other WireGuard ports (443, 88, 1224, 500, 4500) and remembers the one that worked.
 - Reconnects automatically when the server stops answering; while the VPN is down, browser traffic stops instead of leaking around it.
 - Tray icon (green when connected), Arabic/English dashboard with dark mode, public IP and throughput.
+- **Browser extension for Chrome, Edge and Firefox**: routes the browser through the VPN, blocks WebRTC leaks, optional kill switch, connect from the toolbar.
 
 ### Usage
 
@@ -128,6 +148,24 @@ Browser / Telegram / any program
 | curl | `curl -x socks5h://127.0.0.1:1080 https://example.com` |
 | PAC-capable programs | `http://127.0.0.1:1080/proxy.pac` |
 
+### Browser extension (Chrome, Edge, Firefox)
+
+Browsers do not let extensions open UDP sockets, so no extension can run WireGuard on its own. The PortableVPN extension **works together with the program**:
+
+- sends **only that browser** through the VPN, using the browser's own proxy setting (no Windows setting is changed);
+- blocks **WebRTC** leaks of your real address;
+- connect, disconnect and switch servers from the toolbar; the icon shows the state;
+- optional **kill switch** that blocks the browser while the VPN is off.
+
+<img src="docs/extension-en.png" width="720" alt="Extension popup: pairing, connected, kill switch">
+
+**Install** (files in the `extensions` folder of the zip, details in `extensions\README.txt`):
+
+- **Chrome / Edge**: `chrome://extensions` (or `edge://extensions`) → enable **Developer mode** → **Load unpacked** → choose `extensions\chrome`.
+- **Firefox**: to try it, `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → choose `PortableVPN-firefox.xpi` (removed when Firefox closes). For a permanent install the file must be signed (free) at [addons.mozilla.org](https://addons.mozilla.org/developers/).
+
+**Pairing**: in the dashboard open *Browser extension* → *Show pairing code*, and paste the code into the extension's popup. The code is secret and can be renewed at any time (renewing unpairs the extension).
+
 ### Command line
 
 | Option | Meaning |
@@ -143,7 +181,7 @@ Tip: put a shortcut to `PortableVPN.exe -hidden -connect NL-FREE#1` into `shell:
 ### Limitations
 
 - **Only programs that use the proxy go through the VPN.** Programs that ignore proxy settings (many games, some updaters, `ping`) connect directly. That is the price of not needing admin rights.
-- **WebRTC** in browsers can reveal your real address. Use Google's **WebRTC Network Limiter** extension from the Chrome Web Store ("Use my proxy server"), or set `media.peerconnection.enabled` to `false` in Firefox.
+- **WebRTC** in browsers can reveal your real address. The PortableVPN extension blocks this automatically; without it, use Google's **WebRTC Network Limiter** extension from the Chrome Web Store ("Use my proxy server"), or set `media.peerconnection.enabled` to `false` in Firefox.
 - OpenVPN (`.ovpn`) files are not supported: they need a network driver.
 - If a company group policy locks the proxy setting, configure the proxy in each program instead.
 
@@ -165,7 +203,8 @@ Requirements: Go 1.24 or newer. No cgo, no C compiler.
 
 ```sh
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o PortableVPN.exe .
-scripts/build.sh 1.0.0        # all Windows zips + Linux binary into dist/
+scripts/build.sh 1.1.0        # all Windows zips (with the extension) + Linux binary into dist/
+scripts/build-extension.sh    # only the browser extension (Chrome folder/zip, Firefox .xpi)
 go test ./...                 # unit and end-to-end tests (a WireGuard server runs inside the tests)
 ```
 
@@ -195,6 +234,7 @@ go run . -data ./data -configs ./configs      # import TEST-1.conf, connect, the
 | `internal/sysproxy` | Windows proxy switch (WinINET) with crash recovery |
 | `internal/core` | connection manager, settings, logs |
 | `internal/web` | dashboard (embedded HTML/CSS/JS) and its API |
+| `extension/` | browser extension (Chrome/Edge service worker, Firefox event page) |
 | `tools/` | icon generator, test server |
 
 ### Credits

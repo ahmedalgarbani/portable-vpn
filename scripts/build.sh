@@ -5,6 +5,7 @@
 #   dist/PortableVPN-<version>-windows-x86.zip     (old 32-bit Windows)
 #   dist/PortableVPN-<version>-windows-arm64.zip   (Windows on ARM)
 #   dist/portablevpn-<version>-linux-amd64         (headless, dashboard only)
+#   dist/PortableVPN-<version>-extension-chrome.zip / -firefox.xpi  (browser extension)
 #
 # Usage: scripts/build.sh [version]
 set -euo pipefail
@@ -46,6 +47,9 @@ notices() {
 
 notices "$OUT/THIRD_PARTY_NOTICES.txt"
 
+# Browser extension (Chrome/Edge folder + zip, Firefox .xpi).
+scripts/build-extension.sh "$OUT/extension" "$VERSION"
+
 for arch in amd64 386 arm64; do
   case "$arch" in
     amd64) label=x64 ;;
@@ -60,12 +64,20 @@ for arch in amd64 386 arm64; do
   sed 's/$/\r/' packaging/README.txt > "$stage/README.txt"
   sed 's/$/\r/' packaging/configs-README.txt > "$stage/configs/README.txt"
   sed 's/$/\r/' "$OUT/THIRD_PARTY_NOTICES.txt" > "$stage/THIRD_PARTY_NOTICES.txt"
+  mkdir -p "$stage/extensions"
+  cp -r "$OUT/extension/chrome" "$stage/extensions/chrome"
+  cp "$OUT/extension/PortableVPN-firefox.xpi" "$stage/extensions/"
+  sed 's/$/\r/' packaging/extensions-README.txt > "$stage/extensions/README.txt"
   (cd "$OUT/stage-$label" && zip -qr9 "../PortableVPN-$VERSION-windows-$label.zip" PortableVPN)
   rm -rf "$OUT/stage-$label"
 done
 
+cp "$OUT/extension/PortableVPN-chrome.zip" "$OUT/PortableVPN-$VERSION-extension-chrome.zip"
+cp "$OUT/extension/PortableVPN-firefox.xpi" "$OUT/PortableVPN-$VERSION-extension-firefox.xpi"
+rm -rf "$OUT/extension"
+
 echo "building linux/amd64"
 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o "$OUT/portablevpn-$VERSION-linux-amd64" .
 
-(cd "$OUT" && sha256sum PortableVPN-*.zip portablevpn-* > SHA256SUMS.txt)
+(cd "$OUT" && sha256sum PortableVPN-*.zip PortableVPN-*.xpi portablevpn-* > SHA256SUMS.txt)
 ls -l "$OUT"

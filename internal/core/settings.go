@@ -38,6 +38,8 @@ type Settings struct {
 	// LastGoodPort remembers, per server file, the port that answered last
 	// time, so blocked ports are not retried first.
 	LastGoodPort map[string]uint16 `json:"last_good_port,omitempty"`
+	// ExtToken authenticates the paired browser extension.
+	ExtToken string `json:"ext_token,omitempty"`
 }
 
 // DefaultSettings returns the settings used on first start.
@@ -97,6 +99,7 @@ func loadSettings(path string) (Settings, error) {
 	if err := s.Validate(); err != nil {
 		d := DefaultSettings()
 		d.LastServer = s.LastServer
+		d.ExtToken = s.ExtToken
 		return d, fmt.Errorf("invalid settings, using defaults: %w", err)
 	}
 	return s, nil
