@@ -61,12 +61,10 @@ if (IS_FIREFOX) {
 
 // ---------- toolbar icon ----------
 
-async function updateAction(pairing, last, route) {
+async function updateAction(last, route) {
   const st = last && last.ok ? last.status : null;
   let icon = 'off', text = '', color = '#6b7280', title = msg('stateDisconnected');
-  if (!pairing) {
-    title = msg('pairTitle');
-  } else if (!st) {
+  if (!st) {
     title = msg('appOffline');
     if (route) { icon = 'warn'; text = '!'; color = '#dc2626'; title = msg('killActive'); }
   } else if (st.state === 'connected') {
@@ -97,23 +95,19 @@ function refresh(force) {
 }
 
 async function doRefresh(force) {
-  const { pairing, prefs, last: prev } = await getState();
+  const { prefs, last: prev } = await getState();
   const last = { ok: false, status: null, at: Date.now(), proxy: (prev && prev.proxy) || null, error: null };
-  if (pairing) {
-    try {
-      last.status = await apiRequest('GET', '/api/ext/status');
-      last.ok = true;
-      if (validProxy(last.status.proxy_addr)) last.proxy = last.status.proxy_addr;
-    } catch (e) {
-      last.error = e.code || 'offline';
-    }
-  } else {
-    last.error = 'not_paired';
+  try {
+    last.status = await apiRequest('GET', '/api/ext/status');
+    last.ok = true;
+    if (validProxy(last.status.proxy_addr)) last.proxy = last.status.proxy_addr;
+  } catch (e) {
+    last.error = e.code || 'offline';
   }
-  const route = decideRoute(pairing, prefs, last);
+  const route = decideRoute(prefs, last);
   await ext.storage.local.set({ last, route });
   await applyRoute(route, prefs, force);
-  await updateAction(pairing, last, route);
+  await updateAction(last, route);
 }
 
 function ensureAlarm() {

@@ -15,19 +15,6 @@ function msg(key) {
   return ext.i18n.getMessage(key) || key;
 }
 
-/** Parses "pvpn:47800:<32 hex>" (or just the 32 hex digits). */
-function parsePairingCode(text) {
-  const s = String(text || '').trim();
-  let m = /^pvpn:(\d{1,5}):([0-9a-f]{32})$/i.exec(s);
-  if (m) {
-    const port = Number(m[1]);
-    if (port >= 1 && port <= 65535) return { port, token: m[2].toLowerCase() };
-    return null;
-  }
-  m = /^([0-9a-f]{32})$/i.exec(s);
-  return m ? { port: DEFAULT_PORT, token: m[1].toLowerCase() } : null;
-}
-
 /** Only a proxy on this computer is ever used. */
 function validProxy(addr) {
   const m = /^127\.0\.0\.1:(\d{1,5})$/.exec(String(addr || ''));
@@ -35,9 +22,8 @@ function validProxy(addr) {
 }
 
 async function getState() {
-  const s = await ext.storage.local.get(['pairing', 'prefs', 'last', 'route']);
+  const s = await ext.storage.local.get(['prefs', 'last', 'route']);
   return {
-    pairing: s.pairing || null,
     prefs: Object.assign({}, DEFAULT_PREFS, s.prefs || {}),
     last: s.last || null,
     route: s.route || null,
@@ -52,51 +38,65 @@ class ApiError extends Error {
 }
 
 /**
- * Calls the PortableVPN app on 127.0.0.1. The last known port is tried
- * first, then the app's fixed port range (it moves when a port is busy).
+ * Finds PortableVPN on this computer: the last known port first, then the
+ * app's fixed range (it moves up when a port is busy). No pairing is
+ * needed; the app only accepts these calls from browser extensions.
  */
-async function apiRequest(method, path, body, pairingOverride) {
-  const pairing = pairingOverride || (await getState()).pairing;
-  if (!pairing) throw new ApiError('not_paired');
-  const ports = [pairing.port];
+async function findApp() {
+  const { port: saved } = await ext.storage.local.get('port');
+  const ports = saved ? [saved] : [];
   for (let p = DEFAULT_PORT; p < DEFAULT_PORT + PORT_RANGE; p++) if (!ports.includes(p)) ports.push(p);
-  let rejected = false;
   for (const port of ports) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/api/ext/ping`, {
+        cache: 'no-store', signal: AbortSignal.timeout(2000),
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && data.app === 'PortableVPN') {
+        if (port !== saved) await ext.storage.local.set({ port });
+        return port;
+      }
+    } catch (e) { /* nothing, or something else, on this port */ }
+  }
+  return null;
+}
+
+/** Calls the PortableVPN app; looks for it again if it moved or stopped. */
+async function apiRequest(method, path, body) {
+  let { port } = await ext.storage.local.get('port');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!port || attempt === 1) {
+      port = await findApp();
+      if (!port) break;
+    }
     let res;
     try {
       res = await fetch(`http://127.0.0.1:${port}${path}`, {
         method,
-        headers: Object.assign({ 'X-PVPN-Ext-Token': pairing.token },
-          body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
         body: body !== undefined ? JSON.stringify(body) : undefined,
         cache: 'no-store',
         signal: AbortSignal.timeout(4000),
       });
     } catch (e) {
-      continue; // nothing listening on this port
+      continue; // not listening any more
     }
     let data = null;
-    try { data = await res.json(); } catch (e) { /* not JSON: not our app */ }
-    if (res.status === 403 && data && data.code === 'bad_ext_token') {
-      rejected = true; // a PortableVPN, but not paired with us (code renewed?)
-      continue;
-    }
-    if (!data || (res.ok && path === '/api/ext/ping' && data.app !== 'PortableVPN')) continue;
+    try { data = await res.json(); } catch (e) { /* not our app */ }
+    if (!data || res.status === 404) continue;
     if (!res.ok) throw new ApiError(data.code || 'http_' + res.status, data.error);
-    if (!pairingOverride && port !== pairing.port) {
-      await ext.storage.local.set({ pairing: { port, token: pairing.token } });
-    }
     return data;
   }
-  throw new ApiError(rejected ? 'bad_ext_token' : 'offline');
+  throw new ApiError('offline');
 }
 
 /**
  * Decides where this browser's traffic goes: the app's proxy address, or
  * null for a direct connection.
  */
-function decideRoute(pairing, prefs, last) {
-  if (!pairing || !prefs.route) return null;
+function decideRoute(prefs, last) {
+  if (!prefs.route) return null;
   const st = last && last.ok ? last.status : null;
   const active = !!st && (st.state === 'connected' || st.state === 'connecting');
   const addr = validProxy(st && st.proxy_addr) || validProxy(last && last.proxy) || '127.0.0.1:1080';

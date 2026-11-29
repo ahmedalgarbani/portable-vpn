@@ -17,24 +17,12 @@
 
 <section id="viewLoading" class="view"><p class="muted center">…</p></section>
 
-<section id="viewPair" class="view" hidden>
-  <h1 data-msg="pairTitle"></h1>
-  <ol class="steps">
-    <li data-msg="pairStep1"></li>
-    <li data-msg="pairStep2"></li>
-    <li data-msg="pairStep3"></li>
-  </ol>
-  <input id="pairInput" class="input ltr" autocomplete="off" spellcheck="false" placeholder="pvpn:47800:…">
-  <button type="button" id="pairBtn" class="primary wide" data-msg="pairButton"></button>
-  <p class="error" id="pairError" hidden></p>
-</section>
-
 <section id="viewOffline" class="view" hidden>
   <h1 data-msg="appOffline"></h1>
   <p class="muted" data-msg="appOfflineHelp"></p>
   <p class="warn" id="offlineKill" data-msg="killActive" hidden></p>
-  <p class="error" id="offlineRejected" data-msg="pairWrongCode" hidden></p>
   <button type="button" id="retryBtn" class="primary wide" data-msg="retry"></button>
+  <p class="muted small hint" data-msg="officialHint"></p>
 </section>
 
 <section id="viewMain" class="view" hidden>
@@ -68,7 +56,6 @@
 
 <footer class="foot" id="foot" hidden>
   <button type="button" class="link" id="dashBtn" data-msg="openDashboard"></button>
-  <button type="button" class="link danger" id="unpairBtn" data-msg="unpair"></button>
 </footer>
 </body>
 </html>

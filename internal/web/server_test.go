@@ -7,7 +7,6 @@ import (
 	"net/url"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -118,72 +117,56 @@ func TestExtensionAPI(t *testing.T) {
 	s := newServer(t)
 	u, _ := url.Parse(s.URL())
 	base := "http://" + u.Host
-	tok := map[string]string{"X-PVPN-Token": s.token}
+	chromeExt := map[string]string{"Origin": "chrome-extension://abcdefghijklmnop"}
 
-	// The dashboard shows the pairing code: pvpn:<port>:<secret>.
-	code, body := do(t, "GET", base+"/api/extension", tok, "")
-	if code != 200 {
-		t.Fatalf("pairing code: %d %s", code, body)
-	}
-	var pc struct {
-		Code string `json:"code"`
-	}
-	json.Unmarshal([]byte(body), &pc)
-	parts := strings.Split(pc.Code, ":")
-	if len(parts) != 3 || parts[0] != "pvpn" || parts[1] != strconv.Itoa(s.Port()) || len(parts[2]) != 32 {
-		t.Fatalf("code %q", pc.Code)
-	}
-	secret := parts[2]
-	// The pairing endpoint itself needs the dashboard token.
-	if code, _ := do(t, "GET", base+"/api/extension", nil, ""); code != 403 {
-		t.Fatalf("pairing code without dashboard token: %d", code)
-	}
-
-	extHdr := map[string]string{"X-PVPN-Ext-Token": secret, "Origin": "chrome-extension://abcdefghijklmnop"}
-	if code, _ := do(t, "GET", base+"/api/ext/status", map[string]string{"Origin": "chrome-extension://x"}, ""); code != 403 {
-		t.Fatalf("ext status without secret: %d", code)
-	}
+	// The extension needs no pairing: its Origin is enough.
 	req, _ := http.NewRequest("GET", base+"/api/ext/status", nil)
-	for k, v := range extHdr {
-		req.Header.Set(k, v)
-	}
+	req.Header.Set("Origin", chromeExt["Origin"])
 	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil}}).Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != 200 || resp.Header.Get("Access-Control-Allow-Origin") != "chrome-extension://abcdefghijklmnop" {
+	if resp.StatusCode != 200 || resp.Header.Get("Access-Control-Allow-Origin") != chromeExt["Origin"] {
 		t.Fatalf("ext status: %d %q %s", resp.StatusCode, resp.Header.Get("Access-Control-Allow-Origin"), b)
 	}
 	if strings.Contains(string(b), "data_dir") {
 		t.Fatalf("extension status must not include local paths: %s", b)
 	}
+	if code, body := do(t, "GET", base+"/api/ext/ping", chromeExt, ""); code != 200 || !strings.Contains(body, AppID) {
+		t.Fatalf("ping: %d %s", code, body)
+	}
 	// Firefox extension origin and the CORS preflight.
 	if code, _ := do(t, "OPTIONS", base+"/api/ext/connect", map[string]string{"Origin": "moz-extension://1234-5678"}, ""); code != 204 {
 		t.Fatalf("preflight: %d", code)
 	}
-	// A web page cannot use the extension API even with the secret.
-	if code, _ := do(t, "GET", base+"/api/ext/status", map[string]string{"X-PVPN-Ext-Token": secret, "Origin": "https://attacker.example"}, ""); code != 403 {
-		t.Fatalf("web origin on ext API: %d", code)
+	if code, body := do(t, "POST", base+"/api/ext/disconnect", map[string]string{"Origin": "moz-extension://1234-5678"}, ""); code != 200 {
+		t.Fatalf("firefox disconnect: %d %s", code, body)
 	}
-	// Extension secret does not open the dashboard API.
-	if code, _ := do(t, "GET", base+"/api/settings", extHdr, ""); code != 403 {
-		t.Fatalf("ext secret on dashboard API: %d", code)
+	// Web pages cannot use it: their requests carry a web Origin, or
+	// "null" from a sandboxed frame.
+	for _, o := range []string{"https://attacker.example", "null"} {
+		if code, _ := do(t, "POST", base+"/api/ext/disconnect", map[string]string{"Origin": o}, ""); code != 403 {
+			t.Fatalf("POST from origin %q: %d", o, code)
+		}
 	}
-	code, body = do(t, "GET", base+"/api/ext/dashboard", extHdr, "")
+	if code, _ := do(t, "GET", base+"/api/ext/status", map[string]string{"Origin": "https://attacker.example"}, ""); code != 403 {
+		t.Fatalf("GET from web origin: %d", code)
+	}
+	// Changing requests always need the extension Origin.
+	if code, _ := do(t, "POST", base+"/api/ext/connect", nil, `{"id":"x"}`); code != 403 {
+		t.Fatalf("POST without origin: %d", code)
+	}
+	// An extension origin does not open the dashboard API.
+	if code, _ := do(t, "GET", base+"/api/settings", chromeExt, ""); code != 403 {
+		t.Fatalf("extension on dashboard API: %d", code)
+	}
+	code, body := do(t, "GET", base+"/api/ext/dashboard", chromeExt, "")
 	if code != 200 || !strings.Contains(body, "?k=") {
 		t.Fatalf("dashboard url: %d %s", code, body)
 	}
-	if code, body := do(t, "GET", base+"/api/ext/servers", extHdr, ""); code != 200 || strings.TrimSpace(body) != "[]" {
+	if code, body := do(t, "GET", base+"/api/ext/servers", chromeExt, ""); code != 200 || strings.TrimSpace(body) != "[]" {
 		t.Fatalf("servers: %d %s", code, body)
-	}
-	// Renewing the code unpairs the old secret.
-	code, body = do(t, "POST", base+"/api/extension/reset", tok, "")
-	if code != 200 || strings.Contains(body, secret) {
-		t.Fatalf("reset: %d %s", code, body)
-	}
-	if code, _ := do(t, "GET", base+"/api/ext/status", extHdr, ""); code != 403 {
-		t.Fatalf("old secret still accepted: %d", code)
 	}
 }

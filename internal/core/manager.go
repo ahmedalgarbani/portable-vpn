@@ -4,9 +4,6 @@ package core
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/subtle"
-	"encoding/hex"
 	"errors"
 	"net"
 	"os"
@@ -695,48 +692,7 @@ func (m *Manager) Settings() Settings {
 	defer m.mu.Unlock()
 	s := m.settings
 	s.LastGoodPort = nil
-	s.ExtToken = ""
 	return s
-}
-
-// ExtensionToken returns the secret the paired browser extension sends with
-// every request, creating it on first use.
-func (m *Manager) ExtensionToken() string {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if m.settings.ExtToken == "" {
-		m.settings.ExtToken = randomHex(16)
-		m.saveSettingsLocked()
-	}
-	return m.settings.ExtToken
-}
-
-// ResetExtensionToken replaces the extension secret, unpairing the
-// extension until the new code is entered.
-func (m *Manager) ResetExtensionToken() string {
-	m.mu.Lock()
-	m.settings.ExtToken = randomHex(16)
-	m.saveSettingsLocked()
-	tok := m.settings.ExtToken
-	m.mu.Unlock()
-	m.log.Infof("Browser extension pairing code renewed")
-	return tok
-}
-
-// CheckExtensionToken reports whether tok is the current extension secret.
-func (m *Manager) CheckExtensionToken(tok string) bool {
-	m.mu.Lock()
-	cur := m.settings.ExtToken
-	m.mu.Unlock()
-	return cur != "" && subtle.ConstantTimeCompare([]byte(tok), []byte(cur)) == 1
-}
-
-func randomHex(n int) string {
-	b := make([]byte, n)
-	if _, err := rand.Read(b); err != nil {
-		panic(err) // crypto/rand never fails on supported platforms
-	}
-	return hex.EncodeToString(b)
 }
 
 // UpdateSettings validates and applies new settings.
@@ -748,7 +704,6 @@ func (m *Manager) UpdateSettings(s Settings) error {
 	old := m.settings
 	s.LastServer = old.LastServer
 	s.LastGoodPort = old.LastGoodPort
-	s.ExtToken = old.ExtToken
 	if s.PortMode != old.PortMode {
 		s.LastGoodPort = nil // the user wants a different port strategy
 	}

@@ -52,7 +52,16 @@
 3. ضع ملفات `‎.conf` في مجلد `configs` بجانب البرنامج، أو اسحبها إلى نافذة البرنامج. (الملفات التي تضعها بجانب `PortableVPN.exe` مباشرةً تُنقل تلقائيًا إلى مجلد `configs`.)
 4. شغّل `PortableVPN.exe`، اختر خادمًا، واضغط **اتصال**.
 
-> عند التشغيل لأول مرة قد يظهر تحذير SmartScreen لأن البرنامج غير موقّع: اضغط **More info** ثم **Run anyway**. وإذا ظهرت رسالة من جدار الحماية يمكنك الضغط على **إلغاء** والبرنامج يبقى يعمل.
+> وإذا ظهرت رسالة من جدار الحماية يمكنك الضغط على **إلغاء** والبرنامج يبقى يعمل.
+
+### تحذير ويندوز عند التشغيل («ناشر غير معروف» أو «Windows protected your PC»)
+
+يظهر هذا التحذير، بالأحمر أو الأزرق، لأن الملف **غير موقّع رقميًا** وجديد على ويندوز، وليس لأنه ضار؛ وكود البرنامج كله موجود في هذا المستودع. بدون صلاحيات مسؤول:
+
+1. **قبل فك الضغط**: انقر بالزر الأيمن على ملف zip ← **خصائص (Properties)** ← فعّل **إلغاء الحظر (Unblock)** ← موافق، ثم فك الضغط. هذا يزيل علامة «تم تنزيله من الإنترنت»، وغالبًا يختفي التحذير.
+2. أو في نافذة التحذير: **More info** ← **Run anyway**.
+
+إذا قال ويندوز إن التطبيق **محظور من المسؤول**، أو منعه Smart App Control، أو حذفه برنامج الحماية، فلا يمكن السماح به بدون صلاحيات مسؤول؛ استخدم عندها إضافة Proton الرسمية (انظر قسم إضافة المتصفح). إزالة التحذير نهائيًا للجميع تحتاج توقيع البرنامج بشهادة توقيع كود (مدفوعة وتتطلب التحقق من هوية المطوّر).
 
 ### استخدام البروكسي في برامج أخرى
 
@@ -79,7 +88,9 @@
 - **Chrome / Edge**: افتح `chrome://extensions` (أو `edge://extensions`) ← فعّل **Developer mode** ← **Load unpacked** ← اختر المجلد `extensions\chrome`.
 - **Firefox**: للتجربة افتح `about:debugging#/runtime/this-firefox` ← **Load Temporary Add-on** ← اختر `PortableVPN-firefox.xpi` (تُزال عند إغلاق Firefox). للتثبيت الدائم يجب توقيع الملف مجانًا من [addons.mozilla.org](https://addons.mozilla.org/developers/).
 
-**الربط**: في لوحة تحكم البرنامج افتح «إضافة المتصفح» ← «إظهار رمز الربط»، ثم الصق الرمز في نافذة الإضافة. الرمز سري ويمكن تجديده في أي وقت (التجديد يفصل الإضافة).
+**الاستخدام**: شغّل PortableVPN.exe ثم اضغط أيقونة الإضافة؛ تجد البرنامج تلقائيًا بدون أي رمز. المواقع لا تستطيع استخدام واجهة الإضافة، لأن البرنامج لا يقبلها إلا من إضافات المتصفح.
+
+**بدون البرنامج**: إذا كان PortableVPN.exe لا يعمل على جهاز ما، فإضافة Proton الرسمية **Proton VPN** (من متجر Chrome أو إضافات Firefox) مجانية لكل مستخدمي Proton منذ أغسطس 2024، ولا تحتاج أي برنامج ولا صلاحيات مسؤول؛ في الخطة المجانية تختار Proton الخادم.
 
 ### حدود يجب معرفتها
 
@@ -138,7 +149,16 @@ Browser / Telegram / any program
 3. Put the `.conf` files in the `configs` folder next to the program, or drag them onto the window. (`.conf` files placed right next to `PortableVPN.exe` are moved into `configs` automatically.)
 4. Run `PortableVPN.exe`, choose a server, press **Connect**.
 
-> On first start SmartScreen may warn because the program is not signed: **More info → Run anyway**. If Windows Firewall asks, you can press **Cancel**; the VPN still works.
+> If Windows Firewall asks, you can press **Cancel**; the VPN still works.
+
+### Windows warning when starting ("Unknown publisher" / "Windows protected your PC")
+
+Windows shows this warning, in red or blue, because the program is **not digitally signed** and is new to Windows, not because it is harmful; all of its source code is in this repository. Without admin rights:
+
+1. **Before extracting**: right-click the zip → **Properties** → tick **Unblock** → OK, then extract. This removes the "downloaded from the internet" mark and the warning usually disappears.
+2. Or in the warning: **More info** → **Run anyway**.
+
+If Windows says the app is **blocked by your administrator**, Smart App Control blocks it, or the antivirus removes it, it cannot be allowed without admin rights: use Proton's official browser extension instead (see *Browser extension*). Removing the warning for everyone requires signing the program with a code-signing certificate (paid, and the developer's identity must be verified).
 
 | Program | Setting |
 |---|---|
@@ -157,14 +177,16 @@ Browsers do not let extensions open UDP sockets, so no extension can run WireGua
 - connect, disconnect and switch servers from the toolbar; the icon shows the state;
 - optional **kill switch** that blocks the browser while the VPN is off.
 
-<img src="docs/extension-en.png" width="720" alt="Extension popup: pairing, connected, kill switch">
+<img src="docs/extension-en.png" width="720" alt="Extension popup: connected, kill switch, program not running">
 
 **Install** (files in the `extensions` folder of the zip, details in `extensions\README.txt`):
 
 - **Chrome / Edge**: `chrome://extensions` (or `edge://extensions`) → enable **Developer mode** → **Load unpacked** → choose `extensions\chrome`.
 - **Firefox**: to try it, `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → choose `PortableVPN-firefox.xpi` (removed when Firefox closes). For a permanent install the file must be signed (free) at [addons.mozilla.org](https://addons.mozilla.org/developers/).
 
-**Pairing**: in the dashboard open *Browser extension* → *Show pairing code*, and paste the code into the extension's popup. The code is secret and can be renewed at any time (renewing unpairs the extension).
+**Use**: start PortableVPN.exe and click the extension's icon; it finds the program by itself, with no code to enter. Websites cannot use the extension's API: the program only accepts it from browser extensions.
+
+**Without the program**: if PortableVPN.exe cannot run on a computer, Proton's official **Proton VPN** browser extension (Chrome Web Store / Firefox Add-ons) has been free for all Proton users since August 2024 and needs no program and no admin rights; on the free plan Proton picks the server.
 
 ### Command line
 
@@ -203,7 +225,7 @@ Requirements: Go 1.24 or newer. No cgo, no C compiler.
 
 ```sh
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o PortableVPN.exe .
-scripts/build.sh 1.1.0        # all Windows zips (with the extension) + Linux binary into dist/
+scripts/build.sh 1.2.0        # all Windows zips (with the extension) + Linux binary into dist/
 scripts/build-extension.sh    # only the browser extension (Chrome folder/zip, Firefox .xpi)
 go test ./...                 # unit and end-to-end tests (a WireGuard server runs inside the tests)
 ```

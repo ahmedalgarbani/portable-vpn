@@ -1,5 +1,5 @@
 'use strict';
-/* global IS_FIREFOX, ext, msg, getState, apiRequest, parsePairingCode */
+/* global IS_FIREFOX, ext, msg, getState, apiRequest */
 (() => {
   const $ = (id) => document.getElementById(id);
   // Direction and language come from the translation actually used, which
@@ -26,12 +26,10 @@
   let servers = [];
   let lastSeen = '';
   let userPicked = false;
-  let unpairArmed = false;
 
   function show(view) {
-    for (const v of ['viewLoading', 'viewPair', 'viewOffline', 'viewMain']) $(v).hidden = v !== view;
-    $('foot').hidden = view === 'viewPair' || view === 'viewLoading';
-    $('dashBtn').hidden = view !== 'viewMain';
+    for (const v of ['viewLoading', 'viewOffline', 'viewMain']) $(v).hidden = v !== view;
+    $('foot').hidden = view !== 'viewMain';
   }
 
   function setChip(kind) {
@@ -87,14 +85,8 @@
       status = await apiRequest('GET', '/api/ext/status');
     } catch (e) {
       status = null;
-      if (e.code === 'not_paired') {
-        setChip(null);
-        show('viewPair');
-        return;
-      }
       const { prefs } = await getState();
       const blocked = prefs.route && prefs.kill;
-      $('offlineRejected').hidden = e.code !== 'bad_ext_token';
       $('offlineKill').hidden = !blocked;
       setChip(blocked ? 'blocked' : null);
       show('viewOffline');
@@ -251,54 +243,8 @@
     }
   });
 
-  $('unpairBtn').addEventListener('click', async () => {
-    if (!unpairArmed) {
-      unpairArmed = true;
-      $('unpairBtn').textContent = msg('confirmUnpair');
-      setTimeout(() => { unpairArmed = false; $('unpairBtn').textContent = msg('unpair'); }, 4000);
-      return;
-    }
-    await ext.storage.local.remove(['pairing', 'last', 'route']);
-    await background(true);
-    lastSeen = '';
-    setChip(null);
-    show('viewPair');
-  });
-
-  async function pair() {
-    const code = parsePairingCode($('pairInput').value);
-    const errEl = $('pairError');
-    errEl.hidden = true;
-    if (!code) {
-      errEl.textContent = msg('pairBadCode');
-      errEl.hidden = false;
-      return;
-    }
-    $('pairBtn').disabled = true;
-    try {
-      await apiRequest('GET', '/api/ext/ping', undefined, code);
-      await ext.storage.local.set({ pairing: code });
-      $('pairInput').value = '';
-      await background(true);
-      await poll();
-    } catch (e) {
-      errEl.textContent = e.code === 'bad_ext_token' ? msg('pairWrongCode') : msg('pairNoApp');
-      errEl.hidden = false;
-    } finally {
-      $('pairBtn').disabled = false;
-    }
-  }
-  $('pairBtn').addEventListener('click', pair);
-  $('pairInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') pair(); });
   $('retryBtn').addEventListener('click', poll);
 
-  (async () => {
-    const { pairing } = await getState();
-    if (!pairing) {
-      show('viewPair');
-      return;
-    }
-    await poll();
-  })();
-  setInterval(() => { if (!$('viewPair').hidden) return; poll(); }, 1500);
+  poll();
+  setInterval(poll, 1500);
 })();

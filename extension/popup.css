@@ -114,3 +114,4 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .error { font-size: .82rem; background: var(--bad-soft); color: var(--text); border-radius: 9px; padding: 7px 10px; margin: 8px 0 0; }
 
 .foot { display: flex; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--border); }
+.hint { margin-top: 14px; }

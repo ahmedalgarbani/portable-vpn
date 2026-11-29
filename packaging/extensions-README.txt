@@ -26,10 +26,16 @@ FIREFOX
   false in about:config.
 - Firefox asks for access to all websites: this is needed to route them.
 
-PAIRING (all browsers)
-1. Start PortableVPN.exe.
-2. In its dashboard open "Browser extension" and press "Show pairing code".
-3. Click the PortableVPN icon in the browser and paste the code.
+USE (all browsers)
+Start PortableVPN.exe and click the PortableVPN icon in the browser. The
+extension finds the program by itself: there is no code to enter.
+
+WITHOUT PortableVPN.exe
+Browsers do not let extensions run WireGuard on their own, so this
+extension needs PortableVPN.exe. On a computer where the program cannot
+run, use Proton's official "Proton VPN" browser extension from the Chrome
+Web Store / Firefox Add-ons instead: it is free for all Proton users and
+needs no program and no administrator rights.
 
 Tip: if only this browser should use the VPN, switch off "Use as Windows
 proxy" in the PortableVPN dashboard.
@@ -64,10 +70,15 @@ Firefox
   من about:config.
 - سيطلب Firefox الوصول إلى كل المواقع: هذا ضروري لتوجيهها عبر الـ VPN.
 
-الربط (لكل المتصفحات)
-1. شغّل PortableVPN.exe.
-2. في لوحة التحكم افتح «إضافة المتصفح» واضغط «إظهار رمز الربط».
-3. اضغط أيقونة PortableVPN في المتصفح والصق الرمز.
+الاستخدام (لكل المتصفحات)
+شغّل PortableVPN.exe ثم اضغط أيقونة PortableVPN في المتصفح. الإضافة تجد
+البرنامج تلقائيًا: لا يوجد أي رمز لإدخاله.
+
+بدون PortableVPN.exe
+المتصفحات لا تسمح للإضافات بتشغيل WireGuard وحدها، لذلك تحتاج هذه الإضافة
+إلى PortableVPN.exe. على جهاز لا يعمل فيه البرنامج، استخدم إضافة Proton
+الرسمية «Proton VPN» من متجر Chrome أو إضافات Firefox: مجانية لكل مستخدمي
+Proton ولا تحتاج أي برنامج ولا صلاحيات مسؤول.
 
 تلميح: إذا أردت أن يستخدم هذا المتصفح فقط الـ VPN، أوقف «استخدامه كبروكسي
 لويندوز» من لوحة تحكم PortableVPN.

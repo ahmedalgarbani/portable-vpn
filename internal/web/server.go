@@ -131,12 +131,12 @@ func (s *Server) routes() http.Handler {
 	api("GET /api/logs", s.logs)
 	api("POST /api/open-folder", s.openFolder)
 	api("POST /api/quit", s.quit)
-	api("GET /api/extension", s.extensionCode)
-	api("POST /api/extension/reset", s.extensionReset)
 
-	// API for the paired browser extension (see extension/).
+	// API for the PortableVPN browser extension (see extension/). It needs
+	// no pairing: only browser extensions can send an extension Origin,
+	// so websites cannot use it.
 	ext := func(pattern string, h func(http.ResponseWriter, *http.Request)) {
-		mux.HandleFunc(pattern, s.requireExtToken(h))
+		mux.HandleFunc(pattern, s.requireExtOrigin(h))
 	}
 	ext("GET /api/ext/ping", s.ping)
 	ext("GET /api/ext/status", s.extStatus)
@@ -167,10 +167,9 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		}
 		o := r.Header.Get("Origin")
 		if strings.HasPrefix(r.URL.Path, "/api/ext/") && isExtensionOrigin(o) {
-			// Browser extensions call from their own origin; the extension
-			// token (checked by requireExtToken) is what authorises them.
+			// Browser extensions call from their own origin.
 			h.Set("Access-Control-Allow-Origin", o)
-			h.Set("Access-Control-Allow-Headers", "X-PVPN-Ext-Token, Content-Type")
+			h.Set("Access-Control-Allow-Headers", "Content-Type")
 			h.Set("Access-Control-Allow-Methods", "GET, POST")
 			h.Set("Access-Control-Max-Age", "600")
 			h.Set("Vary", "Origin")
@@ -197,29 +196,21 @@ func isExtensionOrigin(o string) bool {
 	return strings.HasPrefix(o, "chrome-extension://") || strings.HasPrefix(o, "moz-extension://")
 }
 
-func (s *Server) requireExtToken(h http.HandlerFunc) http.HandlerFunc {
+// requireExtOrigin admits browser extensions (their requests carry a
+// chrome-extension:// or moz-extension:// Origin, which web pages cannot
+// fake). GET requests without any Origin are also allowed: they only read,
+// and a web page cannot read the answer of such a request.
+func (s *Server) requireExtOrigin(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !s.m.CheckExtensionToken(r.Header.Get("X-PVPN-Ext-Token")) {
-			writeError(w, http.StatusForbidden, "bad_ext_token", "the browser extension is not paired (or the code was renewed)")
+		o := r.Header.Get("Origin")
+		readOnly := r.Method == http.MethodGet || r.Method == http.MethodHead
+		if !isExtensionOrigin(o) && !(o == "" && readOnly) {
+			writeError(w, http.StatusForbidden, "not_extension", "only the PortableVPN browser extension may use this API")
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		h(w, r)
 	}
-}
-
-// pairingCode is what the user copies into the extension: the dashboard
-// port and the secret.
-func (s *Server) pairingCode(tok string) string {
-	return fmt.Sprintf("pvpn:%d:%s", s.port, tok)
-}
-
-func (s *Server) extensionCode(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]string{"code": s.pairingCode(s.m.ExtensionToken())})
-}
-
-func (s *Server) extensionReset(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]string{"code": s.pairingCode(s.m.ResetExtensionToken())})
 }
 
 // extStatus is the subset of the status the extension needs.

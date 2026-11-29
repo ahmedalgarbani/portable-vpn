@@ -32,9 +32,13 @@ Firefox: it sends only that browser through the VPN, blocks WebRTC leaks and
 lets you connect from the toolbar. See extensions\README.txt.
 
 NOTES
-- Windows may say "Windows protected your PC" (SmartScreen) because the
-  program is not signed: click "More info", then "Run anyway".
-  No administrator rights are needed.
+- Windows may show a red or blue warning ("Unknown publisher" / "Windows
+  protected your PC") because the program is not digitally signed. It is
+  not harmful. Before extracting the zip: right-click it > Properties >
+  tick "Unblock" > OK, then extract - the warning usually disappears.
+  Otherwise click "More info", then "Run anyway". No administrator rights
+  are needed. If Windows says the app is blocked by your administrator,
+  use Proton's official browser extension instead (extensions\README.txt).
 - If Windows Firewall asks for network access you may press Cancel:
   the VPN keeps working.
 - Your .conf files contain private keys. Do not share them.
@@ -76,8 +80,12 @@ PortableVPN بالعربية
 الأدوات. التفاصيل في extensions\README.txt.
 
 ملاحظات
-- قد يظهر تحذير «Windows protected your PC» لأن البرنامج غير موقّع:
-  اضغط «More info» ثم «Run anyway». لا يحتاج صلاحيات المسؤول.
+- قد يظهر تحذير أحمر أو أزرق («ناشر غير معروف» أو «Windows protected your
+  PC») لأن البرنامج غير موقّع رقميًا، وهو ليس ضارًا. قبل فك ضغط الملف: انقر
+  بالزر الأيمن عليه ← خصائص (Properties) ← فعّل «إلغاء الحظر» (Unblock) ←
+  موافق، ثم فك الضغط، وغالبًا يختفي التحذير. أو اضغط «More info» ثم
+  «Run anyway». لا يحتاج صلاحيات المسؤول. وإذا قال ويندوز إن التطبيق محظور
+  من المسؤول، استخدم إضافة Proton الرسمية (التفاصيل في extensions\README.txt).
 - إذا طلب جدار حماية ويندوز السماح بالوصول للشبكة يمكنك الضغط على «إلغاء»:
   الـ VPN يبقى يعمل.
 - ملفات ‎.conf تحتوي على مفاتيح خاصة، لا تشاركها مع أحد.

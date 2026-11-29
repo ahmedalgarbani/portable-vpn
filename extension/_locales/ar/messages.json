@@ -5,35 +5,11 @@
   "extDescription": {
     "message": "مرافق لبرنامج PortableVPN: يمرّر هذا المتصفح عبر الـ VPN الخاص بك (WireGuard)، ويمنع تسريب WebRTC، ويتيح الاتصال من شريط الأدوات."
   },
-  "pairTitle": {
-    "message": "الربط مع PortableVPN"
-  },
-  "pairStep1": {
-    "message": "شغّل PortableVPN.exe على هذا الجهاز."
-  },
-  "pairStep2": {
-    "message": "في لوحة التحكم افتح «إضافة المتصفح» واضغط «إظهار رمز الربط»."
-  },
-  "pairStep3": {
-    "message": "انسخ الرمز والصقه هنا."
-  },
-  "pairButton": {
-    "message": "ربط"
-  },
-  "pairBadCode": {
-    "message": "هذا ليس رمز ربط PortableVPN. الرمز يبدأ بـ pvpn:47800:…"
-  },
-  "pairNoApp": {
-    "message": "تعذّر الوصول إلى PortableVPN. هل البرنامج يعمل على هذا الجهاز؟"
-  },
-  "pairWrongCode": {
-    "message": "رفض PortableVPN الرمز. انسخ الرمز الحالي من لوحة التحكم."
-  },
   "appOffline": {
     "message": "برنامج PortableVPN لا يعمل"
   },
   "appOfflineHelp": {
-    "message": "شغّل PortableVPN.exe ثم حاول مرة أخرى. هذه الإضافة تعمل مع البرنامج."
+    "message": "شغّل PortableVPN.exe على هذا الجهاز. الإضافة تجده تلقائيًا بدون أي إعداد."
   },
   "retry": {
     "message": "حاول مرة أخرى"
@@ -125,12 +101,6 @@
   "openDashboard": {
     "message": "فتح لوحة التحكم"
   },
-  "unpair": {
-    "message": "فك الربط"
-  },
-  "confirmUnpair": {
-    "message": "اضغط مرة أخرى لفك الربط"
-  },
   "errNoHandshake": {
     "message": "لم يرد الخادم. جرّب خادمًا آخر."
   },
@@ -147,5 +117,8 @@
   "langCode": {
     "message": "ar",
     "description": "Language code of this translation."
+  },
+  "officialHint": {
+    "message": "المتصفحات لا تسمح للإضافات بتشغيل WireGuard وحدها. إذا كان PortableVPN لا يعمل على هذا الجهاز، استخدم إضافة Proton الرسمية بدلًا منه (مجانية لكل مستخدمي Proton)."
   }
 }
