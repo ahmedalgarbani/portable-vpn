@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-lang-setting="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="pvpn-token" content="{{TOKEN}}">
+<meta name="color-scheme" content="light dark">
+<title>PortableVPN</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="/assets/icon.svg" alt="" class="brand-icon" width="28" height="28">
+    <div>
+      <div class="brand-name">PortableVPN</div>
+      <div class="brand-tag" data-i18n="tagline"></div>
+    </div>
+  </div>
+  <span class="chip" id="stateChip"></span>
+  <button type="button" class="ghost small" id="langBtn"></button>
+</header>
+
+<div class="banner" id="offlineBanner" hidden><span data-i18n="offline"></span></div>
+
+<main class="layout">
+  <div class="col">
+    <section class="card hero" id="hero" data-state="disconnected">
+      <button type="button" class="power" id="powerBtn">
+        <svg viewBox="0 0 24 24" width="54" height="54" aria-hidden="true"><path d="M12 3v8" /><path d="M6.4 6.4a8 8 0 1 0 11.2 0" /></svg>
+        <span class="power-label" id="powerLabel"></span>
+      </button>
+      <h1 class="state-text" id="stateText"></h1>
+      <p class="state-sub" id="stateSub"></p>
+      <div class="error-box" id="errorBox" hidden>
+        <p id="errorText"></p>
+        <details><summary data-i18n="details"></summary><pre id="errorDetail"></pre></details>
+      </div>
+      <div class="stats" id="stats" hidden>
+        <div class="stat"><span class="stat-label" data-i18n="stat_download"></span><span class="stat-value" id="rxRate"></span><span class="stat-sub" id="rxTotal"></span></div>
+        <div class="stat"><span class="stat-label" data-i18n="stat_upload"></span><span class="stat-value" id="txRate"></span><span class="stat-sub" id="txTotal"></span></div>
+        <div class="stat"><span class="stat-label" data-i18n="stat_time"></span><span class="stat-value" id="uptime"></span><span class="stat-sub" id="handshake"></span></div>
+        <div class="stat"><span class="stat-label" data-i18n="stat_ip"></span><span class="stat-value ltr" id="publicIP"></span><button type="button" class="link stat-sub" id="ipRecheck" data-i18n="ip_recheck"></button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="proxy_title"></h2>
+      <div class="proxy-row">
+        <code class="proxy-addr ltr" id="proxyAddr">—</code>
+        <button type="button" class="ghost small" id="copyProxy" data-i18n="copy"></button>
+      </div>
+      <p class="muted" data-i18n="proxy_desc"></p>
+      <label class="switch-row" id="sysProxyRow">
+        <input type="checkbox" id="sysProxyToggle">
+        <span class="switch" aria-hidden="true"></span>
+        <span data-i18n="sysproxy_label"></span>
+      </label>
+      <p class="muted small" id="sysProxyNote"></p>
+      <p class="muted small" id="activeConns"></p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card servers-card">
+      <div class="card-head">
+        <h2 data-i18n="servers_title"></h2>
+        <div class="actions">
+          <button type="button" class="primary small" id="importBtn" data-i18n="import"></button>
+          <button type="button" class="ghost small" id="folderBtn" data-i18n="open_folder"></button>
+        </div>
+      </div>
+      <input type="search" id="search" class="search" autocomplete="off">
+      <ul class="server-list" id="serverList"></ul>
+      <div class="empty" id="emptyState" hidden>
+        <h3 data-i18n="empty_title"></h3>
+        <ol>
+          <li data-i18n="step1"></li>
+          <li data-i18n="step2"></li>
+          <li data-i18n="step3"></li>
+        </ol>
+        <p class="muted small" data-i18n="only_wireguard"></p>
+      </div>
+      <input type="file" id="fileInput" accept=".conf,.ovpn,.txt" multiple hidden>
+    </section>
+
+    <details class="card collapsible" id="settingsCard">
+      <summary><h2 data-i18n="settings_title"></h2></summary>
+      <form id="settingsForm" class="settings" autocomplete="off">
+        <label><span data-i18n="s_language"></span>
+          <select name="language">
+            <option value="" data-i18n="s_lang_auto"></option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label><span data-i18n="s_port_mode"></span>
+          <select name="port_mode">
+            <option value="auto" data-i18n="s_port_auto"></option>
+            <option value="file" data-i18n="s_port_file"></option>
+            <option value="51820">51820</option>
+            <option value="443">443</option>
+            <option value="88">88</option>
+            <option value="1224">1224</option>
+            <option value="500">500</option>
+            <option value="4500">4500</option>
+          </select>
+        </label>
+        <label><span data-i18n="s_proxy_port"></span><input type="number" name="proxy_port" min="1" max="65535" required></label>
+        <label><span data-i18n="s_mtu"></span><input type="number" name="mtu" min="0" max="1500"></label>
+        <label><span data-i18n="s_keepalive"></span><input type="number" name="keepalive" min="0" max="600"></label>
+        <label class="check"><input type="checkbox" name="auto_connect"><span data-i18n="s_auto_connect"></span></label>
+        <label class="check"><input type="checkbox" name="auto_reconnect"><span data-i18n="s_auto_reconnect"></span></label>
+        <label class="check"><input type="checkbox" name="app_window"><span data-i18n="s_app_window"></span></label>
+        <label class="check"><input type="checkbox" name="debug"><span data-i18n="s_debug"></span></label>
+        <div class="form-actions"><button type="submit" class="primary small" data-i18n="save"></button></div>
+      </form>
+    </details>
+
+    <details class="card collapsible" id="helpCard">
+      <summary><h2 data-i18n="help_title"></h2></summary>
+      <div class="help" id="helpBody"></div>
+    </details>
+
+    <details class="card collapsible" id="logsCard">
+      <summary><h2 data-i18n="logs_title"></h2></summary>
+      <div class="log-actions">
+        <button type="button" class="ghost small" id="copyLog" data-i18n="copy_log"></button>
+        <button type="button" class="ghost small" id="dataFolderBtn" data-i18n="open_data_folder"></button>
+      </div>
+      <pre class="log ltr" id="logView"></pre>
+    </details>
+  </div>
+</main>
+
+<footer class="footer">
+  <p class="hint" id="trayHint" hidden><span data-i18n="tray_hint"></span> <button type="button" class="link" id="dismissHint" data-i18n="dismiss"></button></p>
+  <div class="footer-row">
+    <span class="muted small ltr" id="versionText"></span>
+    <button type="button" class="danger small" id="quitBtn" data-i18n="quit"></button>
+  </div>
+</footer>
+
+<div class="drop-overlay" id="dropOverlay" hidden><div data-i18n="drop_here"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
