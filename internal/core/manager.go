@@ -619,9 +619,14 @@ func (m *Manager) enableSystemProxy() {
 	} else {
 		m.sysErr = ""
 	}
+	// The user may have disconnected while the setting was being changed
+	// (Disconnect found nothing to restore yet): undo it in that case.
+	disconnected := m.state == StateDisconnected || m.closed
 	m.mu.Unlock()
 	if err != nil {
 		m.log.Errorf("Could not set the Windows proxy: %v", err)
+	} else if disconnected {
+		m.disableSystemProxy()
 	} else {
 		m.log.Infof("Windows proxy set to %s (browsers now use the VPN)", addr)
 	}

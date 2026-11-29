@@ -1,0 +1,202 @@
+<div align="center">
+
+<img src="docs/icon.png" width="96" alt="">
+
+# PortableVPN
+
+**WireGuard VPN for Windows — no installation, no administrator rights**
+**VPN عبر WireGuard لويندوز — بدون تثبيت وبدون صلاحيات المسؤول**
+
+[العربية](#العربية) · [English](#english)
+
+<img src="docs/screenshot-ar.png" width="49%" alt="لوحة التحكم بالعربية"> <img src="docs/screenshot-en.png" width="49%" alt="Dashboard in English">
+
+</div>
+
+---
+
+<div dir="rtl">
+
+## العربية
+
+**PortableVPN** برنامج VPN محمول لويندوز يشغّل ملفات **WireGuard ‏(‎.conf)** التي تنزّلها من حسابك في **Proton VPN**، ويعمل **بدون تثبيت وبدون صلاحيات المسؤول (Administrator)**، ومن أي مجلد أو فلاشة USB.
+
+### كيف يعمل بدون صلاحيات المسؤول؟
+
+برامج الـ VPN العادية تثبّت كرت شبكة افتراضيًا (TAP أو Wintun)، وهذا يحتاج صلاحيات المسؤول. أما PortableVPN فيشغّل بروتوكول WireGuard وطبقة TCP/IP كاملة (gVisor) **داخل البرنامج نفسه**، ويقدّم النفق كـ**بروكسي محلي** على العنوان `127.0.0.1:1080`. ولكي تستخدمه المتصفحات تلقائيًا يغيّر فقط **إعداد البروكسي الخاص بحسابك أنت** في ويندوز (وهو إعداد يحق لأي مستخدم تغييره)، ثم يعيده كما كان عند قطع الاتصال.
+
+```
+المتصفح / تيليجرام / أي برنامج
+        │  بروكسي HTTP أو SOCKS5 على 127.0.0.1:1080
+        ▼
+ PortableVPN.exe ── WireGuard (UDP) ──► خادم Proton VPN ──► الإنترنت
+```
+
+### المزايا
+
+- ملف exe واحد (حوالي 11 ميغابايت)، بدون تثبيت أو تعريفات أو صلاحيات مسؤول، والإعدادات تُحفظ بجانب البرنامج (محمول بالكامل).
+- استيراد ملفات WireGuard من Proton بالسحب والإفلات، مع عرض اسم الخادم والدولة و«مجاني» و Secure Core.
+- منفذ واحد يعمل كبروكسي HTTP و HTTPS و SOCKS5 (مع UDP) و SOCKS4a.
+- تفعيل بروكسي ويندوز تلقائيًا أثناء الاتصال وإرجاعه عند قطع الاتصال أو الخروج أو إطفاء الجهاز، وحتى بعد إغلاق مفاجئ (عند التشغيل التالي).
+- استعلامات DNS تمر داخل النفق (خادم DNS الخاص بـ Proton)، فلا يحدث تسريب DNS للبرامج التي تستخدم البروكسي.
+- إذا كان المنفذ 51820 محجوبًا، يجرّب تلقائيًا منافذ Proton الأخرى (443 و88 و1224 و500 و4500) ويتذكر المنفذ الذي نجح.
+- إعادة اتصال تلقائية إذا توقف الخادم عن الرد. وأثناء انقطاع الـ VPN يتوقف مرور المتصفح بدلًا من أن يخرج مباشرة بدون حماية.
+- أيقونة بجانب الساعة (خضراء عند الاتصال)، ولوحة تحكم بالعربية والإنجليزية مع وضع داكن، وعرض عنوان IP العام والسرعة.
+
+### طريقة الاستخدام
+
+1. نزّل ملف `PortableVPN-…-windows-x64.zip` من صفحة Releases (أو من Actions) وفك ضغطه في أي مجلد.
+2. احصل على ملفات الإعداد من Proton:
+   [account.protonvpn.com/downloads](https://account.protonvpn.com/downloads) ← **WireGuard configuration** ← اكتب اسمًا، اختر خادمًا، اضغط **Create** ثم **Download**.
+3. ضع ملفات `‎.conf` في مجلد `configs` بجانب البرنامج، أو اسحبها إلى نافذة البرنامج. (الملفات التي تضعها بجانب `PortableVPN.exe` مباشرةً تُنقل تلقائيًا إلى مجلد `configs`.)
+4. شغّل `PortableVPN.exe`، اختر خادمًا، واضغط **اتصال**.
+
+> عند التشغيل لأول مرة قد يظهر تحذير SmartScreen لأن البرنامج غير موقّع: اضغط **More info** ثم **Run anyway**. وإذا ظهرت رسالة من جدار الحماية يمكنك الضغط على **إلغاء** والبرنامج يبقى يعمل.
+
+### استخدام البروكسي في برامج أخرى
+
+| البرنامج | الإعداد |
+|---|---|
+| Edge / Chrome | تلقائي عند تفعيل «استخدامه كبروكسي لويندوز» |
+| Firefox | تلقائي (الإعداد الافتراضي «استخدام إعدادات بروكسي النظام») |
+| Telegram Desktop | الإعدادات ← متقدم ← نوع الاتصال ← بروكسي مخصص ← SOCKS5، العنوان `127.0.0.1`، المنفذ `1080` |
+| برامج تدعم PAC | `http://127.0.0.1:1080/proxy.pac` |
+
+### حدود يجب معرفتها
+
+- **فقط البرامج التي تستخدم البروكسي تمر عبر الـ VPN.** البرامج التي تتجاهل إعدادات البروكسي (كثير من الألعاب وبعض برامج التحديث وأوامر ping) تتصل مباشرة. هذا هو ثمن العمل بدون صلاحيات المسؤول.
+- **WebRTC في المتصفحات** قد يكشف عنوانك الحقيقي للمواقع. استخدم إضافة **WebRTC Network Limiter** (من Google، ابحث عنها في متجر Chrome) واختر «Use my proxy server»، أو في Firefox اجعل `media.peerconnection.enabled` على `false`.
+- ملفات OpenVPN ‏(‎.ovpn) غير مدعومة لأنها تحتاج تعريف شبكة.
+- إذا كانت سياسة الشركة (Group Policy) تقفل إعداد البروكسي، اضبط البروكسي يدويًا داخل كل برنامج.
+
+### حل المشاكل
+
+- **«لم يرد الخادم»**: الشبكة تحجب الـ VPN، أو الخادم مشغول، أو أن هذا الملف حُذف من حسابك في Proton (كل ملف مسجّل في حسابك). جرّب خادمًا آخر أو منفذًا آخر من الإعدادات.
+- **توقف الإنترنت بعد إغلاق مفاجئ**: شغّل البرنامج مرة أخرى أو شغّل `PortableVPN.exe -reset-proxy`، أو أوقف «استخدام خادم وكيل» من إعدادات ويندوز ← الشبكة والإنترنت ← الوكيل.
+- **السجل**: من لوحة التحكم ← السجل، أو الملف `data\portablevpn.log` (لا يُكتب فيه أي مفتاح خاص).
+
+### الخصوصية والأمان
+
+- المفاتيح الخاصة في ملفات `‎.conf` لا تغادر جهازك، ولا تُكتب في السجل. لا ترفع هذه الملفات إلى GitHub (ملف `.gitignore` يمنع ذلك).
+- لوحة التحكم تعمل على `127.0.0.1` فقط، وتحتاج مفتاحًا عشوائيًا في الرابط ورمزًا سريًا لكل عملية، فلا تستطيع المواقع الأخرى التحكم بها.
+- بعد الاتصال يتم فحص عنوان IP العام عبر `www.cloudflare.com/cdn-cgi/trace` من داخل الـ VPN.
+
+</div>
+
+---
+
+## English
+
+**PortableVPN** is a portable WireGuard VPN client for Windows. It runs the **WireGuard `.conf` files from your Proton VPN account** (or any standard WireGuard configuration) **without installation and without administrator rights**, from any folder or USB stick.
+
+### How it works without admin rights
+
+Normal VPN apps install a virtual network adapter (TAP/Wintun), which requires administrator rights. PortableVPN runs the WireGuard protocol and a complete TCP/IP stack (gVisor) **inside the program** and offers the tunnel as a **local proxy** on `127.0.0.1:1080`. To make browsers use it automatically it only changes **the current user's proxy setting** (the same switch as *Settings → Network & Internet → Proxy*, which every user may change) and puts it back afterwards.
+
+```
+Browser / Telegram / any program
+        │  HTTP or SOCKS5 proxy on 127.0.0.1:1080
+        ▼
+ PortableVPN.exe ── WireGuard (UDP) ──► Proton VPN server ──► Internet
+```
+
+### Features
+
+- One ~11 MB exe; no installer, no driver, no admin rights; settings live next to the program (fully portable).
+- Imports Proton WireGuard files by drag and drop; shows server name, country, *Free* and *Secure Core*.
+- One port speaks HTTP, HTTPS (CONNECT), SOCKS5 (including UDP) and SOCKS4a.
+- Switches the Windows proxy on while connected and restores it on disconnect, exit, log-off/shutdown, and after a crash (on the next start).
+- DNS is resolved inside the tunnel (Proton's DNS server): no DNS leaks for proxied programs.
+- When UDP port 51820 is blocked it automatically tries Proton's other WireGuard ports (443, 88, 1224, 500, 4500) and remembers the one that worked.
+- Reconnects automatically when the server stops answering; while the VPN is down, browser traffic stops instead of leaking around it.
+- Tray icon (green when connected), Arabic/English dashboard with dark mode, public IP and throughput.
+
+### Usage
+
+1. Download `PortableVPN-…-windows-x64.zip` from Releases (or the build artifacts under Actions) and extract it anywhere.
+2. Get configuration files: [account.protonvpn.com/downloads](https://account.protonvpn.com/downloads) → **WireGuard configuration** → name the key, choose a server → **Create** → **Download**.
+3. Put the `.conf` files in the `configs` folder next to the program, or drag them onto the window. (`.conf` files placed right next to `PortableVPN.exe` are moved into `configs` automatically.)
+4. Run `PortableVPN.exe`, choose a server, press **Connect**.
+
+> On first start SmartScreen may warn because the program is not signed: **More info → Run anyway**. If Windows Firewall asks, you can press **Cancel**; the VPN still works.
+
+| Program | Setting |
+|---|---|
+| Edge / Chrome | automatic while "Use as Windows proxy" is on |
+| Firefox | automatic (default "Use system proxy settings") |
+| Telegram Desktop | Settings → Advanced → Connection type → Use custom proxy → SOCKS5, `127.0.0.1`, port `1080` |
+| curl | `curl -x socks5h://127.0.0.1:1080 https://example.com` |
+| PAC-capable programs | `http://127.0.0.1:1080/proxy.pac` |
+
+### Command line
+
+| Option | Meaning |
+|---|---|
+| `-connect NAME` | connect at start (file name or server name, e.g. `NL-FREE#1`) |
+| `-hidden` | do not open the dashboard at start |
+| `-reset-proxy` | restore the Windows proxy setting and exit |
+| `-data DIR`, `-configs DIR` | use other folders |
+| `-ui-port N` | dashboard port (default 47800) |
+
+Tip: put a shortcut to `PortableVPN.exe -hidden -connect NL-FREE#1` into `shell:startup` to connect at log-on.
+
+### Limitations
+
+- **Only programs that use the proxy go through the VPN.** Programs that ignore proxy settings (many games, some updaters, `ping`) connect directly. That is the price of not needing admin rights.
+- **WebRTC** in browsers can reveal your real address. Use Google's **WebRTC Network Limiter** extension from the Chrome Web Store ("Use my proxy server"), or set `media.peerconnection.enabled` to `false` in Firefox.
+- OpenVPN (`.ovpn`) files are not supported: they need a network driver.
+- If a company group policy locks the proxy setting, configure the proxy in each program instead.
+
+### Troubleshooting
+
+- **"The server did not answer"**: the network blocks VPN traffic, the server is busy, or the configuration was deleted in your Proton account. Try another server, or another port in Settings.
+- **No internet after a crash**: start PortableVPN again, or run `PortableVPN.exe -reset-proxy`, or switch off *Use a proxy server* in Windows Settings → Network & Internet → Proxy.
+- **Log**: dashboard → Log, or `data\portablevpn.log` (private keys are never written to it).
+
+### Privacy and security
+
+- The private keys in your `.conf` files never leave your computer and are never logged. Don't commit them (`.gitignore` blocks `*.conf`).
+- The dashboard listens on `127.0.0.1` only, needs a random key in its URL and a per-session token for every action; other websites cannot control it.
+- After connecting, the public IP is looked up through the VPN at `www.cloudflare.com/cdn-cgi/trace`.
+
+### Building from source
+
+Requirements: Go 1.24 or newer. No cgo, no C compiler.
+
+```sh
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o PortableVPN.exe .
+scripts/build.sh 1.0.0        # all Windows zips + Linux binary into dist/
+go test ./...                 # unit and end-to-end tests (a WireGuard server runs inside the tests)
+```
+
+Optional — give the exe its icon, version information and manifest (`winres/winres.json`):
+
+```sh
+go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --out rsrc --arch amd64,386,arm64
+```
+
+This writes `rsrc_windows_*.syso`, which `go build` then picks up automatically.
+
+Trying it without a VPN account:
+
+```sh
+go run ./tools/testserver -out TEST-1.conf    # local user-space WireGuard server
+go run . -data ./data -configs ./configs      # import TEST-1.conf, connect, then open http://test.example/ through the proxy
+```
+
+### Project layout
+
+| Path | Contents |
+|---|---|
+| `main.go`, `platform_windows.go` | start-up, portable folders, tray icon, dashboard window |
+| `internal/wgconf` | `.conf` parser, Proton server names |
+| `internal/tunnel` | user-space WireGuard + gVisor network stack, DNS cache, port fallback |
+| `internal/proxy` | HTTP / SOCKS5 / SOCKS4a proxy |
+| `internal/sysproxy` | Windows proxy switch (WinINET) with crash recovery |
+| `internal/core` | connection manager, settings, logs |
+| `internal/web` | dashboard (embedded HTML/CSS/JS) and its API |
+| `tools/` | icon generator, test server |
+
+### Credits
+
+Built on [wireguard-go](https://git.zx2c4.com/wireguard-go) (MIT), [gVisor](https://gvisor.dev) (Apache-2.0) and [fyne.io/systray](https://github.com/fyne-io/systray) (Apache-2.0). Full license texts are in `THIRD_PARTY_NOTICES.txt` inside each release zip. "WireGuard" is a registered trademark of Jason A. Donenfeld. PortableVPN is not affiliated with Proton AG.

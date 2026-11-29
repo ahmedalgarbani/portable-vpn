@@ -3,6 +3,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -182,17 +183,10 @@ func writable(dir string) bool {
 	return true
 }
 
-const configsReadme = `Put your Proton VPN WireGuard configuration files (*.conf) in this folder,
-or drag them onto the PortableVPN window.
-
-Get them at https://account.protonvpn.com/downloads  ->  WireGuard configuration.
-Each file contains a private key: do not share it.
-
-ضع ملفات WireGuard الخاصة بـ Proton VPN (بامتداد ‎.conf) في هذا المجلد،
-أو اسحبها إلى نافذة PortableVPN.
-احصل عليها من account.protonvpn.com/downloads ثم WireGuard configuration.
-كل ملف يحتوي على مفتاح خاص: لا تشاركه مع أحد.
-`
+// configsReadme is written into the configs folder on first start.
+//
+//go:embed packaging/configs-README.txt
+var configsReadme string
 
 func writeConfigsReadme(dir string) {
 	p := filepath.Join(dir, "README.txt")
