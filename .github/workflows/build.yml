@@ -73,6 +73,12 @@ jobs:
             dist/portablevpn-*
             dist/SHA256SUMS.txt
           if-no-files-found: error
+      # The editor extension on its own, for a quick download.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PortableVPN-vscode-extension
+          path: dist/portablevpn-vscode-*.vsix
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
