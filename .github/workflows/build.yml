@@ -26,6 +26,13 @@ jobs:
           GOOS=windows GOARCH=arm64 go vet ./...
       - name: Test
         run: go test -race -count=1 ./...
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test the VS Code / Antigravity extension (real engine, fake editor API)
+        run: |
+          go build -o vscode-extension/bin/linux-x64/portablevpn-engine ./cmd/portablevpn-engine
+          node vscode-extension/test/run.js
 
   test-windows:
     # Runs the tunnel and proxy tests with the native Windows socket layer and
@@ -62,6 +69,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*.xpi
+            dist/*.vsix
             dist/portablevpn-*
             dist/SHA256SUMS.txt
           if-no-files-found: error

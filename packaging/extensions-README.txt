@@ -40,6 +40,16 @@ needs no program and no administrator rights.
 Tip: if only this browser should use the VPN, switch off "Use as Windows
 proxy" in the PortableVPN dashboard.
 
+VS CODE / ANTIGRAVITY / CURSOR / WINDSURF
+portablevpn-vscode-<version>.vsix is a separate extension for code editors.
+It does NOT need PortableVPN.exe: it imports your .conf files and runs the
+VPN itself, and sends the editor, its AI agent (Antigravity's
+language_server, which ignores the Windows proxy setting), language
+servers, git and terminals through the VPN.
+Install: Extensions view -> "..." menu -> "Install from VSIX..." -> choose
+the file. Then click "VPN" in the status bar and import a .conf file.
+In Antigravity accept "Reload window" once so that the agent uses the VPN.
+
 --------------------------------------------------------------------------
 
 إضافة المتصفح PortableVPN
@@ -82,3 +92,13 @@ Proton ولا تحتاج أي برنامج ولا صلاحيات مسؤول.
 
 تلميح: إذا أردت أن يستخدم هذا المتصفح فقط الـ VPN، أوقف «استخدامه كبروكسي
 لويندوز» من لوحة تحكم PortableVPN.
+
+VS Code / Antigravity / Cursor / Windsurf
+الملف portablevpn-vscode-<version>.vsix إضافة منفصلة لمحررات الأكواد، ولا
+تحتاج PortableVPN.exe: تستورد ملفات ‎.conf وتشغّل الـ VPN بنفسها، وتمرّر
+المحرر ووكيل الذكاء الاصطناعي فيه (برنامج language_server في Antigravity
+الذي يتجاهل إعداد البروكسي في ويندوز) وخوادم اللغات وgit والطرفيات عبر
+الـ VPN.
+التثبيت: قسم Extensions ← قائمة «...» ← «Install from VSIX...» ← اختر
+الملف. ثم اضغط «VPN» في شريط الحالة واستورد ملف ‎.conf.
+في Antigravity وافق على «إعادة تحميل النافذة» مرة واحدة ليستخدم الوكيل الـ VPN.

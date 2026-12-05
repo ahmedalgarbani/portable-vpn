@@ -6,6 +6,7 @@
 #   dist/PortableVPN-<version>-windows-arm64.zip   (Windows on ARM)
 #   dist/portablevpn-<version>-linux-amd64         (headless, dashboard only)
 #   dist/PortableVPN-<version>-extension-chrome.zip / -firefox.xpi  (browser extension)
+#   dist/portablevpn-vscode-<version>.vsix         (VS Code / Antigravity extension)
 #
 # Usage: scripts/build.sh [version]
 set -euo pipefail
@@ -50,6 +51,12 @@ notices "$OUT/THIRD_PARTY_NOTICES.txt"
 # Browser extension (Chrome/Edge folder + zip, Firefox .xpi).
 scripts/build-extension.sh "$OUT/extension" "$VERSION"
 
+# Editor extension (.vsix with its own engine). Its version must be X.Y.Z.
+VSIX_VERSION="$VERSION"
+[[ "$VSIX_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || VSIX_VERSION=""
+scripts/build-vscode.sh "$OUT" "$VSIX_VERSION"
+VSIX="$(ls "$OUT"/portablevpn-vscode-*.vsix)"
+
 for arch in amd64 386 arm64; do
   case "$arch" in
     amd64) label=x64 ;;
@@ -67,6 +74,7 @@ for arch in amd64 386 arm64; do
   mkdir -p "$stage/extensions"
   cp -r "$OUT/extension/chrome" "$stage/extensions/chrome"
   cp "$OUT/extension/PortableVPN-firefox.xpi" "$stage/extensions/"
+  cp "$VSIX" "$stage/extensions/"
   sed 's/$/\r/' packaging/extensions-README.txt > "$stage/extensions/README.txt"
   (cd "$OUT/stage-$label" && zip -qr9 "../PortableVPN-$VERSION-windows-$label.zip" PortableVPN)
   rm -rf "$OUT/stage-$label"

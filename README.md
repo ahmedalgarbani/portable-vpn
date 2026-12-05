@@ -94,6 +94,16 @@
 
 **بدون البرنامج**: إذا كان PortableVPN.exe لا يعمل على جهاز ما، فإضافة Proton الرسمية **Proton VPN** (من متجر Chrome أو إضافات Firefox) مجانية لكل مستخدمي Proton منذ أغسطس 2024، ولا تحتاج أي برنامج ولا صلاحيات مسؤول؛ في الخطة المجانية تختار Proton الخادم.
 
+### إضافة VS Code وAntigravity (ولماذا لا يتأثر Antigravity بالبرنامج)
+
+وكيل الذكاء الاصطناعي في **Antigravity** يعمل في برنامج منفصل مكتوب بلغة Go ‏(`language_server`) **يتجاهل إعداد البروكسي في ويندوز**، لذلك لا يتأثر بـ PortableVPN.exe. الحل هو إضافة المحرر **PortableVPN** (ملف `portablevpn-vscode-….vsix` في مجلد `extensions`):
+
+- تستورد ملفات WireGuard ‏(‎.conf) وتشغّل الـ VPN بنفسها (محرك صغير بداخلها، **بدون** PortableVPN.exe وبدون صلاحيات المسؤول).
+- تمرّر المحرر نفسه (إعداد `http.proxy`)، و**وكيل Antigravity** وخوادم اللغات وgit (عبر `HTTP_PROXY`/`HTTPS_PROXY`)، والطرفيات.
+- تعمل في VS Code وAntigravity وCursor وWindsurf وVSCodium.
+
+**التثبيت**: في المحرر ← **Extensions** ← قائمة `…` ← **Install from VSIX…** ← اختر الملف. ثم اضغط **VPN** في شريط الحالة ← استيراد ملف ‎.conf ← اختر خادمًا. في Antigravity وافق على **إعادة تحميل النافذة** مرة واحدة ليستخدم الوكيل الـ VPN. التفاصيل في [vscode-extension/README.md](vscode-extension/README.md).
+
 ### حدود يجب معرفتها
 
 - **فقط البرامج التي تستخدم البروكسي تمر عبر الـ VPN.** البرامج التي تتجاهل إعدادات البروكسي (كثير من الألعاب وبعض برامج التحديث وأوامر ping) تتصل مباشرة. هذا هو ثمن العمل بدون صلاحيات المسؤول.
@@ -192,6 +202,16 @@ Browsers do not let extensions open UDP sockets, so no extension can run WireGua
 
 **Without the program**: if PortableVPN.exe cannot run on a computer, Proton's official **Proton VPN** browser extension (Chrome Web Store / Firefox Add-ons) has been free for all Proton users since August 2024 and needs no program and no admin rights; on the free plan Proton picks the server.
 
+### VS Code and Antigravity extension (and why Antigravity ignored the program)
+
+**Antigravity's** AI agent runs in a separate Go program (`language_server`) that **ignores the Windows proxy setting**, so PortableVPN.exe does not affect it. Use the **PortableVPN editor extension** instead (`portablevpn-vscode-….vsix` in the `extensions` folder):
+
+- imports WireGuard `.conf` files and runs the VPN itself (a small engine inside it, **no** PortableVPN.exe, no admin rights);
+- sends the editor (`http.proxy`), **Antigravity's agent**, language servers and git (`HTTP_PROXY`/`HTTPS_PROXY`) and terminals through the VPN;
+- works in VS Code, Antigravity, Cursor, Windsurf and VSCodium.
+
+**Install**: Extensions view → `…` → **Install from VSIX…** → choose the file. Then click **VPN** in the status bar → import a `.conf` → choose a server. In Antigravity accept **Reload window** once so the agent starts with the VPN. Details: [vscode-extension/README.md](vscode-extension/README.md).
+
 ### Command line
 
 | Option | Meaning |
@@ -231,7 +251,10 @@ Requirements: Go 1.24 or newer. No cgo, no C compiler.
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o PortableVPN.exe .
 scripts/build.sh 1.2.0        # all Windows zips (with the extension) + Linux binary into dist/
 scripts/build-extension.sh    # only the browser extension (Chrome folder/zip, Firefox .xpi)
+scripts/build-vscode.sh       # only the VS Code / Antigravity extension (.vsix with engines for all platforms)
 go test ./...                 # unit and end-to-end tests (a WireGuard server runs inside the tests)
+go build -o vscode-extension/bin/linux-x64/portablevpn-engine ./cmd/portablevpn-engine && node vscode-extension/test/run.js
+                              # editor extension end-to-end test (real engine, fake editor API)
 ```
 
 Optional — give the exe its icon, version information and manifest (`winres/winres.json`):
@@ -261,6 +284,8 @@ go run . -data ./data -configs ./configs      # import TEST-1.conf, connect, the
 | `internal/core` | connection manager, settings, logs |
 | `internal/web` | dashboard (embedded HTML/CSS/JS) and its API |
 | `extension/` | browser extension (Chrome/Edge service worker, Firefox event page) |
+| `cmd/portablevpn-engine` | headless engine for the editor extension (shared by all windows, JSON-lines control on 127.0.0.1) |
+| `vscode-extension/` | VS Code / Antigravity extension |
 | `tools/` | icon generator, test server |
 
 ### Credits

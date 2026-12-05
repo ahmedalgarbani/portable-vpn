@@ -1,5 +1,7 @@
 # Build output
 /dist/
+/vscode-extension/bin/
+*.vsix
 *.exe
 *.zip
 

@@ -1,0 +1,167 @@
+{
+  "name": "portablevpn",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.2.0",
+  "publisher": "portablevpn",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmedalgarbani/portable-vpn"
+  },
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "vpn",
+    "wireguard",
+    "proxy",
+    "proton",
+    "antigravity"
+  ],
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "*"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "portableVpn.menu",
+        "title": "%cmd.menu%",
+        "category": "PortableVPN",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "portableVpn.connect",
+        "title": "%cmd.connect%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.disconnect",
+        "title": "%cmd.disconnect%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.toggle",
+        "title": "%cmd.toggle%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.import",
+        "title": "%cmd.import%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.importAndConnect",
+        "title": "%cmd.importAndConnect%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.delete",
+        "title": "%cmd.delete%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.checkIp",
+        "title": "%cmd.checkIp%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.showLog",
+        "title": "%cmd.showLog%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.reloadForAgent",
+        "title": "%cmd.reloadForAgent%",
+        "category": "PortableVPN"
+      },
+      {
+        "command": "portableVpn.settings",
+        "title": "%cmd.settings%",
+        "category": "PortableVPN"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "portableVpn.importAndConnect",
+          "when": "resourceExtname == .conf",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "portableVpn.importAndConnect",
+          "when": "resourceExtname == .conf"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "portableVpn.importAndConnect",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PortableVPN",
+      "properties": {
+        "portableVpn.proxyPort": {
+          "type": "integer",
+          "default": 1090,
+          "minimum": 1024,
+          "maximum": 65535,
+          "markdownDescription": "%cfg.proxyPort%"
+        },
+        "portableVpn.autoConnect": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.autoConnect%"
+        },
+        "portableVpn.routeEditor": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.routeEditor%"
+        },
+        "portableVpn.routeProcesses": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.routeProcesses%"
+        },
+        "portableVpn.routeTerminals": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%cfg.routeTerminals%"
+        },
+        "portableVpn.windowsUserEnvironment": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.windowsUserEnvironment%"
+        },
+        "portableVpn.killSwitch": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%cfg.killSwitch%"
+        },
+        "portableVpn.serverPort": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "%cfg.serverPort%"
+        }
+      }
+    }
+  }
+}

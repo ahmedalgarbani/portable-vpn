@@ -38,6 +38,9 @@ type Options struct {
 	Version   string
 	// ProxyHost is the address the local proxy listens on (default 127.0.0.1).
 	ProxyHost string
+	// StrictProxyPort: fail instead of moving to another port when the
+	// proxy port is busy (the VS Code engine needs a predictable port).
+	StrictProxyPort bool
 	// NewBind and Lookup are test hooks passed to the tunnel.
 	TunnelOptions tunnel.Options
 }
@@ -109,6 +112,9 @@ type Manager struct {
 	// notify() may be called from anywhere (including the logger).
 	subMu sync.Mutex
 	subs  map[chan struct{}]struct{}
+
+	// idle is the proxy backend while disconnected (nil blocks traffic).
+	idle proxy.Backend
 }
 
 // New creates the manager and loads the settings. Call Start next.
@@ -178,12 +184,14 @@ func (m *Manager) startProxy(port int) error {
 	var ln *proxy.Server
 	var err error
 	tried := []int{port}
-	for i := 1; i <= 10; i++ {
-		if port+i <= 65535 {
-			tried = append(tried, port+i)
+	if !m.opts.StrictProxyPort {
+		for i := 1; i <= 10; i++ {
+			if port+i <= 65535 {
+				tried = append(tried, port+i)
+			}
 		}
+		tried = append(tried, 0)
 	}
-	tried = append(tried, 0)
 	for _, p := range tried {
 		ln, err = proxy.Listen(net.JoinHostPort(m.opts.ProxyHost, strconv.Itoa(p)), m.log.Debugf)
 		if err == nil {
@@ -201,6 +209,8 @@ func (m *Manager) startProxy(port int) error {
 	m.proxyErr = ""
 	if m.tun != nil && m.state == StateConnected {
 		ln.SetBackend(m.tun)
+	} else if m.state == StateDisconnected && m.idle != nil {
+		ln.SetBackend(m.idle)
 	}
 	if got := int(ln.Addr().Port()); got != port {
 		m.log.Warnf("Port %d is busy, the proxy uses port %d instead", port, got)
@@ -210,6 +220,21 @@ func (m *Manager) startProxy(port int) error {
 		go old.Close()
 	}
 	return nil
+}
+
+// SetIdleBackend sets what the local proxy uses while the VPN is
+// disconnected: nil (the default) refuses every connection, so nothing
+// leaks around the VPN; proxy.Direct{} lets traffic go out directly. It
+// never applies while connecting or reconnecting.
+func (m *Manager) SetIdleBackend(b proxy.Backend) {
+	m.mu.Lock()
+	m.idle = b
+	px := m.proxy
+	apply := m.state == StateDisconnected
+	m.mu.Unlock()
+	if px != nil && apply {
+		px.SetBackend(b)
+	}
 }
 
 // ProxyAddr returns the address of the local proxy ("" if it failed).
@@ -330,14 +355,14 @@ func (m *Manager) Connect(id string) error {
 	m.stats = tunnel.Stats{}
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel = cancel
-	px := m.proxy
+	// Block (not bypass) traffic until the new tunnel is up.
+	if m.proxy != nil {
+		m.proxy.SetBackend(nil)
+	}
 	m.notify()
 	m.mu.Unlock()
 
 	if old != nil {
-		if px != nil {
-			px.SetBackend(nil)
-		}
 		old.Close()
 	}
 	m.log.Infof("Connecting to %s (%s)", entry.Name, entry.ID)
@@ -363,15 +388,14 @@ func (m *Manager) Disconnect() {
 	m.cfg = nil
 	m.healthy = false
 	m.ip, m.ipState = IPInfo{}, ""
-	px := m.proxy
+	if m.proxy != nil {
+		m.proxy.SetBackend(m.idle)
+	}
 	m.notify()
 	m.mu.Unlock()
 	// Restore the Windows proxy first: during a Windows shutdown this is the
 	// step that must not be lost.
 	m.disableSystemProxy()
-	if px != nil {
-		px.SetBackend(nil)
-	}
 	if t != nil {
 		t.Close()
 	}
@@ -465,6 +489,9 @@ func (m *Manager) runConnect(ctx context.Context, gen uint64, cfg *wgconf.Config
 			if m.cancel != nil {
 				m.cancel()
 				m.cancel = nil
+			}
+			if m.proxy != nil {
+				m.proxy.SetBackend(m.idle)
 			}
 			m.notify()
 			m.mu.Unlock()

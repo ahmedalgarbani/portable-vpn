@@ -1,0 +1,23 @@
+{
+  "displayName": "PortableVPN — WireGuard VPN for the editor",
+  "description": "Imports WireGuard .conf files (e.g. from Proton VPN) and sends VS Code, Antigravity and their AI agents, extensions and terminals through the VPN. No installation, no administrator rights.",
+  "cmd.menu": "Open menu",
+  "cmd.connect": "Connect…",
+  "cmd.disconnect": "Disconnect",
+  "cmd.toggle": "Connect / disconnect",
+  "cmd.import": "Import WireGuard .conf file…",
+  "cmd.importAndConnect": "PortableVPN: Import and connect",
+  "cmd.delete": "Delete a server…",
+  "cmd.checkIp": "Check public IP address",
+  "cmd.showLog": "Show log",
+  "cmd.reloadForAgent": "Reload window so the AI agent and language servers use the VPN",
+  "cmd.settings": "Settings",
+  "cfg.proxyPort": "Port of the local proxy (HTTP + SOCKS5) on `127.0.0.1` that the editor is pointed at. Keep it different from PortableVPN.exe's port (1080).",
+  "cfg.autoConnect": "Reconnect to the last server when the editor starts, if the VPN was on when it was closed.",
+  "cfg.routeEditor": "Send the editor itself through the VPN while connected (sets `#http.proxy#`: extensions, marketplace, Copilot/Gemini, sign-in, updates). The previous value is restored on disconnect.",
+  "cfg.routeProcesses": "Set `HTTP_PROXY`/`HTTPS_PROXY` for programs the editor starts: **Antigravity's AI agent (language_server)**, language servers, git, debuggers. Programs that were already running need a window reload.",
+  "cfg.routeTerminals": "Set `HTTP_PROXY`/`HTTPS_PROXY` in new integrated terminals (git, npm, pip, curl…).",
+  "cfg.windowsUserEnvironment": "Windows only. Also set `HTTP_PROXY`/`HTTPS_PROXY` for your Windows user (no admin rights needed) and keep the VPN running after the editor closes, until you disconnect. Then Antigravity's agent uses the VPN from its very first request, and so do other proxy-aware programs you start. While the VPN is on but no editor is running (for example after a restart), those programs cannot connect until you open the editor again.",
+  "cfg.killSwitch": "Kill switch: while the VPN is off, connecting or failed, block the editor's traffic instead of letting it go out without the VPN.",
+  "cfg.serverPort": "UDP port of the WireGuard server: `auto` (the port in the file, then Proton's other ports 443, 88, 1224, 500, 4500), `file` (only the port in the file) or a number."
+}
